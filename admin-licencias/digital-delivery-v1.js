@@ -5,6 +5,7 @@ var root=document.getElementById("history");if(!root)return;
 var esc=function(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var $=function(id){return document.getElementById(id)};
 var state={catalog:[],assets:[],events:[],licenses:[]};
+var pendingUpload=(new URLSearchParams(location.search)).get("upload")||"";
 var style=document.createElement("style");
 style.textContent="#ddPanel{margin-top:20px}.dd-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:16px}.dd-head h2{margin:6px 0}.dd-note{color:#aeb3ba;font-size:13px;line-height:1.5}.dd-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}.dd-kpis div{background:#1f2227;border:1px solid #343840;padding:13px;border-radius:12px}.dd-kpis b{display:block;font-size:23px}.dd-kpis small{color:#9ca0a7}.dd-tabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}.dd-tabs .selected{background:#f7941d;color:#151515}.dd-scroll{overflow-x:auto}.dd-table{width:100%;border-collapse:collapse;font-size:13px}.dd-table th{text-align:left;font-size:11px;text-transform:uppercase;color:#a5aab1;padding:9px}.dd-table td{border-top:1px solid #343840;padding:11px 9px;vertical-align:top}.dd-table small{display:block;color:#9ca0a7;margin-top:4px}.dd-pill{display:inline-block;border-radius:20px;padding:4px 9px;font-size:11px;background:#343840;color:#f6d67e}.dd-ok{color:#9ee0cf;background:#153c36}.dd-fail{color:#ffb8ae;background:#422929}.dd-upload{background:#191b20;padding:15px;border-radius:12px;margin:12px 0 19px;border:1px solid #343840}.dd-fields{display:grid;grid-template-columns:1.3fr 1.4fr auto;align-items:end;gap:10px}.dd-fields label{display:block;color:#a5aab1;margin-bottom:6px;font-size:12px}.dd-fields select,.dd-fields input,.dd-search{background:#101114;color:#fff;border:1px solid #454953;border-radius:9px;padding:10px;width:100%;min-width:0;font:inherit}.dd-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:5px 0}.dd-row .btn{padding:5px 10px;font-size:11px}.dd-tools{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}.dd-search{max-width:350px}@media(max-width:700px){.dd-fields{grid-template-columns:1fr}.dd-kpis{grid-template-columns:repeat(2,1fr)}}";
 document.head.appendChild(style);
@@ -28,7 +29,12 @@ var list=attempts(),received=list.filter(function(e){return e.status==="received
 var downloads=state.catalog.filter(function(p){return p.delivery_type!=="app"});
 $("ddKpis").innerHTML=[["Productos",state.catalog.length],["Descargables",downloads.length],["Archivos activos",state.assets.filter(function(a){return a.enabled}).length],["Recibidos",received]].map(function(x){return "<div><b>"+x[1]+"</b><small>"+esc(x[0])+"</small></div>"}).join("");
 var selected=$("ddProduct").value;$("ddProduct").innerHTML=downloads.map(function(p){return '<option value="'+esc(p.product_code)+'">'+esc(p.title)+"</option>"}).join("");
-if(downloads.some(function(p){return p.product_code===selected}))$("ddProduct").value=selected;
+if(pendingUpload&&downloads.some(function(p){return p.product_code===pendingUpload})){
+ $("ddProduct").value=pendingUpload;
+ $("ddUploadMsg").textContent="Producto seleccionado: "+pendingUpload+" · Subí el ZIP de SQUISHIES navideños. No uses el archivo de máscaras.";
+ pendingUpload="";
+ $("ddPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}else if(downloads.some(function(p){return p.product_code===selected}))$("ddProduct").value=selected;
 $("ddProducts").innerHTML=state.catalog.map(function(p){
 var files=state.assets.filter(function(a){return a.product_code===p.product_code});
 var licenses=state.licenses.filter(function(l){return l.product_code===p.product_code});
