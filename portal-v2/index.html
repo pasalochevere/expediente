@@ -360,6 +360,16 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <section class="categoryDrawer" id="drawer-printables">
+<article class="bmf27" data-product-code="PC-BMF27-PACK">
+<style>
+.bmf27{font-family:system-ui,sans-serif;margin:auto;max-width:900px;border-radius:24px;background:#110820;color:white;padding:clamp(16px,3vw,32px);line-height:1.5}.bmf27 small{color:#ffda79;font-weight:bold;letter-spacing:2px}.bmf27 h2{font-size:clamp(25px,4vw,38px);line-height:1.1;margin:12px 0 20px;color:white}.bmf27 div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px}.bmf27 img{width:100%;border-radius:14px}.bmf27 a{display:inline-block;background:#ffda79;padding:12px 20px;border-radius:26px;text-decoration:none;color:#110820;font-weight:800}
+</style>
+<small>PASALOCHÉVERE · FIESTAS PREMIUM</small>
+<h2>Bingo Musical 2026/2027</h2>
+<div><img src="Christmas.jpg" alt="Christmas Party · Navidad 2026"><img src="Midnight.jpg" alt="Midnight Party · Año Nuevo 2027"></div>
+<p><strong>ARS 12.990 · Una licencia para ambas fiestas</strong><br>60 cartones, 4 PDF y un interactivo. Acceso por 12 meses en hasta dos dispositivos.</p>
+<p>Activá tu código en el portal. Para jugar en pantalla, descargá Bingo_Fiestas.html y abrilo en tu navegador. El audio se reproduce por separado.</p>
+<a href="https://pasalochevere.github.io/expediente/descargas/">Mis descargas ↗</a></article>
       <div class="drawerHead"><div><div class="eyebrow">▤ IMPRIMIBLES & DESCARGAS</div><h3>Elegí, activá y descargá tus archivos</h3></div><button class="drawerClose" type="button" onclick="closeCategories()">CERRAR ×</button></div>
       <p class="sub">Esta sección agrupa productos que se imprimen o descargan, separados de las experiencias WebApp. La compra se activa con un código individual y los archivos se habilitan únicamente cuando están cargados.</p>
       <div class="printableNote"><b>¿Ya compraste un imprimible?</b> Usá el código que recibiste en «Activar compra» y después entrá a <a href="../descargas/" style="color:#f4c879">Mis descargas</a>. Si todavía no aparece el PDF, contactanos por el canal de la compra: la licencia no reemplaza la entrega del archivo.</div>
@@ -614,7 +624,7 @@ async function openGame(code,url){
 function licenseCategory(l){
  const code=String(l.product_code||'').toUpperCase(),name=String(l.product_name||'').toUpperCase();
  if(code==='PC-MV27-PACK')return {key:'mv27',label:'☀ MODO VERANO 2027'};
- if(/^(BINGO-|MASK-|PSQ-(?!FACTORY)|RETOS-800-PDF$|EXP-001-PDF$)/.test(code))return {key:'printables',label:'▤ IMPRIMIBLES & DESCARGAS'};
+ if(/^(PC-BMF27-PACK$|BINGO-|MASK-|PSQ-(?!FACTORY)|RETOS-800-PDF$|EXP-001-PDF$)/.test(code))return {key:'printables',label:'▤ IMPRIMIBLES & DESCARGAS'};
  if(isMPProduct(code))return {key:'adult',label:'♥ PAREJA & ADULTOS'};
  if(code.startsWith('DI-')||name.includes('DOBLE INTENCIÓN')||name.includes('DOBLE INTENCION')||name.includes('BORRACHO')||name.includes('CHUPITOS')||name.includes('MODO PREVIA')||code==='MP-001'||code.startsWith('JB-'))return {key:'adult',label:'♥ PAREJA & ADULTOS'};
  if(code.startsWith('EXP-')||name.includes('EXPEDIENTES'))return {key:'mystery',label:'⌕ MISTERIO & GRUPO'};

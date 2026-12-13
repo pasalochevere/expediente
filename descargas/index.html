@@ -40,7 +40,7 @@ function ready(p){return p.status==="active"&&p.expires_at&&new Date(p.expires_a
 function render(products){
 $("list").innerHTML=products.length?products.map(function(p){
 var good=ready(p),files=p.files||[];
-var buttons=!good?'<p class="sub">Necesitás activar o renovar tu licencia desde el Portal.</p>':!files.length?'<p class="sub">Los archivos de este producto todavía no están habilitados. Contactanos para recibir ayuda.</p>':files.map(function(f){return '<div class="file"><div><strong>'+esc(f.file_name)+'</strong><small>'+((f.file_size||0)/1048576).toFixed(1)+' MB · Acceso protegido</small></div><button class="btn primary" data-license="'+esc(p.license_id)+'" data-asset="'+esc(f.id)+'">Descargar</button></div>'}).join("");
+var buttons=!good?'<p class="sub">Necesitás activar o renovar tu licencia desde el Portal.</p>':!files.length?'<p class="sub">Los archivos de este producto todavía no están habilitados. Contactanos para recibir ayuda.</p>':files.map(function(f){return '<div class="file"><div><strong>'+esc(f.file_name)+'</strong><small>'+((f.file_size||0)/1048576).toFixed(1)+' MB · Acceso protegido</small></div><button class="btn primary" data-sku="'+esc(p.product_code)+'" data-license="'+esc(p.license_id)+'" data-asset="'+esc(f.id)+'">Descargar</button></div>'}).join("");
 return '<section class="card"><div class="header"><div><div class="code">'+esc(p.product_code)+'</div><h2>'+esc(p.title)+'</h2></div><span class="badge">'+(good?"Licencia activa":"Sin acceso activo")+'</span></div>'+buttons+'</section>'
 }).join(""):adminMode?'<section class="card"><span class="badge">Cuenta administradora</span><h2>Estás viendo la página de los compradores</h2><p class="sub">Todavía no hay compras descargables activadas en esta cuenta. Para cargar los PDF, consultar licencias y registrar entregas, ingresá al Admin Maestro de Licencias.</p><a class="btn primary" style="background:var(--orange);color:#111" href="../admin-licencias/">Ir al administrador de licencias</a></section>':'<section class="card"><h2>No encontramos descargas asociadas a esta cuenta</h2><p class="sub">Si ya compraste un PDF, activá tu código desde el Portal. Si todavía no te enviaron un código, consultanos con tu número de operación.</p><a class="btn" href="../portal-v2/">Activar mi compra</a></section>';
 document.querySelectorAll("[data-asset]").forEach(function(b){b.onclick=function(){download(b)}});
@@ -49,7 +49,9 @@ async function download(btn){
 var assetId=btn.dataset.asset,licenseId=btn.dataset.license,attempt="",name="producto.pdf";
 btn.disabled=true;btn.textContent="Preparando…";
 try{
-var d=await api({action:"request_download",asset_id:assetId,license_id:licenseId});attempt=d.attempt_id;name=d.file_name;
+var request={action:"request_download",asset_id:assetId,license_id:licenseId};
+if(btn.dataset.sku==="PC-BMF27-PACK")request.device_id=localStorage.getItem("pc_device_id")||"";
+var d=await api(request);attempt=d.attempt_id;name=d.file_name;
 btn.textContent="Descargando archivo…";
 var response=d.content_b64?new Response(Uint8Array.from(atob(d.content_b64),c=>c.charCodeAt(0))):await fetch(d.url,{cache:"no-store"});if(!response.ok)throw new Error("La transferencia no se completó ("+response.status+").");
 var blob=await response.blob();if(!blob.size)throw new Error("El archivo se recibió vacío.");

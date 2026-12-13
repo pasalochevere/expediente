@@ -37,7 +37,7 @@ function accessKindOf(r){const notes=String(r?.notes||'').toUpperCase();if(Strin
 function accessKindLabel(k){return k==='gift'?'REGALO/DEMO':k==='promo'?'PROMO/PRUEBA':'COMERCIAL'}
 function statusLabel(s){return s==='active'?'ACTIVO':s==='available'?'SIN ACTIVAR':s==='expired'?'VENCIDO':s==='revoked'?'REVOCADO':s==='archived'?'ARCHIVADO':String(s||'').toUpperCase()}
 function buyerText(lic){const name=lic.product_name||productName(lic.product_code),ch=lic.channel_name||channelNameBySource(lic.source),dur=durationText(lic);
-if(/^(BINGO-|MASK-|PSQ-(?!FACTORY)|RETOS-800-PDF$|EXP-001-PDF$)/.test(String(lic.product_code||''))){
+if(/^(PC-BMF27-PACK$|BINGO-|MASK-|PSQ-(?!FACTORY)|RETOS-800-PDF$|EXP-001-PDF$)/.test(String(lic.product_code||''))){
 return `Hola, gracias por tu compra de ${name}${ch?` en ${ch}`:''}.
 
 Tu código de activación es: ${lic.license_key}
