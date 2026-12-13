@@ -51,7 +51,7 @@ btn.disabled=true;btn.textContent="Preparando…";
 try{
 var d=await api({action:"request_download",asset_id:assetId,license_id:licenseId});attempt=d.attempt_id;name=d.file_name;
 btn.textContent="Descargando archivo…";
-var response=await fetch(d.url,{cache:"no-store"});if(!response.ok)throw new Error("La transferencia no se completó ("+response.status+").");
+var response=d.content_b64?new Response(Uint8Array.from(atob(d.content_b64),c=>c.charCodeAt(0))):await fetch(d.url,{cache:"no-store"});if(!response.ok)throw new Error("La transferencia no se completó ("+response.status+").");
 var blob=await response.blob();if(!blob.size)throw new Error("El archivo se recibió vacío.");
 await api({action:"download_result",attempt_id:attempt,success:true});
 var url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},60000);

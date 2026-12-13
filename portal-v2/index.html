@@ -249,6 +249,7 @@ button,input{font:inherit}.wrap{max-width:1180px;margin:auto;padding:20px 20px 4
     <button class="catChip mystery" type="button" data-category="mystery" onclick="openCategory('mystery')"><i>⌕</i><b>MISTERIO & GRUPO</b><span>Casos, pistas y roles.</span><small class="catCount">2 casos</small></button>
     <button class="catChip wellbeing" type="button" data-category="wellbeing" onclick="openCategory('wellbeing')"><i>✦</i><b>BIENESTAR & VÍNCULOS</b><span>Explorar relaciones y emociones.</span><small class="catCount">1 herramienta</small></button>
     <button class="catChip creative" type="button" data-category="creative" onclick="openCategory('creative')"><i>✂</i><b>CREATIVOS & DIDÁCTICOS</b><span>Construir, crear y descubrir.</span><small class="catCount">1 piloto + próximos</small></button>
+    <button class="catChip family" type="button" data-category="mv27" onclick="openCategory('mv27')"><i>☀</i><b>Modo Verano 2027</b></button>
     <button class="catChip printables" type="button" data-category="printables" onclick="openCategory('printables')"><i>▤</i><b>IMPRIMIBLES & DESCARGAS</b><span>Bingos, squishies, caretas y kits PDF.</span><small class="catCount">11 imprimibles · caretas en preparación</small></button>
   </div>
 
@@ -321,7 +322,44 @@ button,input{font:inherit}.wrap{max-width:1180px;margin:auto;padding:20px 20px 4
         <article class="card emptyCard" data-cat="creative"><span class="status">PRÓXIMAMENTE</span><h3>NUEVOS TÍTULOS</h3><div class="accent">CREATIVOS · IMPRIMIBLES · DIDÁCTICOS</div><p>Esta familia queda lista para sumar los próximos kits creativos sin mezclar públicos.</p></article>
       </div>
     </section>
-      <section class="categoryDrawer" id="drawer-printables">
+      <section class="categoryDrawer" id="drawer-mv27">
+<article id="mv27" data-product-code="PC-MV27-PACK" style="max-width:900px;margin:auto;padding:18px;background:#10243a;color:white;border-radius:20px">
+<img width="165" src="01_Portada_Summer_Party_Pack.png" alt="Summer Party Pack">
+<h2>Summer Party Pack — Modo Verano 2027 Premium</h2><b>ARS 14.990 · Una licencia para los tres juegos</b>
+<p>Activá tu código en el portal. Abrí el HTML descargado y elegí el juego. Para imprimir usá A4 horizontal. Las reglas están en cada PDF.</p>
+<button class="btn primary" data-file="Modo_Verano_2027_V31.html">Descargar interactivo V3.1</button>
+<button class="btn" disabled>Playlist pendiente</button><p role="status"></p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:14px"><div><img width="165" src="03_Bingo_Musical_Summer_Hits_2027.png" alt="Summer Hits"><h3>Summer Hits</h3><button class="btn" data-file="Bingo_Musical_Summer_Hits_2027_Premium.pdf">Color</button><button class="btn" data-file="Bingo_Musical_Summer_Hits_2027_Eco.pdf">Eco</button></div>
+<div><img width="165" src="04_Bingo_Playero.png" alt="Bingo Playero"><h3>Bingo Playero</h3><button class="btn" data-file="02_Bingo_Playero_Premium.pdf">Color</button><button class="btn" data-file="02_Bingo_Playero_Eco.pdf">Eco</button></div>
+<div><img width="165" src="05_Desafio_de_Verano.png" alt="Desafío de Verano"><h3>Desafío de Verano</h3><button class="btn" data-file="03_Desafio_de_Verano_Premium.pdf">Color</button><button class="btn" data-file="03_Desafio_de_Verano_Eco.pdf">Eco</button></div>
+</div></article></section>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const box=document.querySelector('#mv27'),msg=box.querySelector('[role=status]');
+ if(location.hash==='#mv27')openCategory('mv27');
+ async function api(body){
+  const {data,error}=await sb.functions.invoke('pasalochevere-digital-delivery',{body});
+  if(error||!data?.ok)throw Error();
+  return data;
+ }
+ box.querySelectorAll('[data-file]').forEach(btn=>btn.onclick=async()=>{
+  btn.disabled=true;
+  try{
+   const p=(await api({action:'me'})).products.find(p=>p.product_code==='PC-MV27-PACK'&&p.status==='active'&&Date.parse(p.expires_at)>Date.now());
+   const f=p.files.find(f=>f.file_name===btn.dataset.file);
+   const d=await api({action:'request_download',license_id:p.license_id,asset_id:f.id});
+   const bytes=Uint8Array.from(atob(d.content_b64),c=>c.charCodeAt(0));
+   if(bytes.length!==f.file_size||d.file_name!==f.file_name)throw Error();
+   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));a.download=f.file_name;
+   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+   msg.textContent='Descarga iniciada · '+f.file_name;
+   api({action:'download_result',attempt_id:d.attempt_id,success:true}).catch(()=>{});
+  }catch{msg.textContent='Descarga no disponible. Revisá tu sesión y la licencia del pack.'}
+  finally{btn.disabled=false}
+ });
+});
+</script>
+<section class="categoryDrawer" id="drawer-printables">
       <div class="drawerHead"><div><div class="eyebrow">▤ IMPRIMIBLES & DESCARGAS</div><h3>Elegí, activá y descargá tus archivos</h3></div><button class="drawerClose" type="button" onclick="closeCategories()">CERRAR ×</button></div>
       <p class="sub">Esta sección agrupa productos que se imprimen o descargan, separados de las experiencias WebApp. La compra se activa con un código individual y los archivos se habilitan únicamente cuando están cargados.</p>
       <div class="printableNote"><b>¿Ya compraste un imprimible?</b> Usá el código que recibiste en «Activar compra» y después entrá a <a href="../descargas/" style="color:#f4c879">Mis descargas</a>. Si todavía no aparece el PDF, contactanos por el canal de la compra: la licencia no reemplaza la entrega del archivo.</div>
@@ -575,6 +613,7 @@ async function openGame(code,url){
 }
 function licenseCategory(l){
  const code=String(l.product_code||'').toUpperCase(),name=String(l.product_name||'').toUpperCase();
+ if(code==='PC-MV27-PACK')return {key:'mv27',label:'☀ MODO VERANO 2027'};
  if(/^(BINGO-|MASK-|PSQ-(?!FACTORY)|RETOS-800-PDF$|EXP-001-PDF$)/.test(code))return {key:'printables',label:'▤ IMPRIMIBLES & DESCARGAS'};
  if(isMPProduct(code))return {key:'adult',label:'♥ PAREJA & ADULTOS'};
  if(code.startsWith('DI-')||name.includes('DOBLE INTENCIÓN')||name.includes('DOBLE INTENCION')||name.includes('BORRACHO')||name.includes('CHUPITOS')||name.includes('MODO PREVIA')||code==='MP-001'||code.startsWith('JB-'))return {key:'adult',label:'♥ PAREJA & ADULTOS'};
@@ -590,7 +629,7 @@ function renderLicenses(list){
  sec.classList.remove('hidden');
  const groups={};
  list.forEach(l=>{const c=licenseCategory(l);(groups[c.key]||(groups[c.key]={label:c.label,items:[]})).items.push(l)});
- const order=['adult','family','mystery','wellbeing','printables','other'];
+ const order=['adult','family','mystery','wellbeing','printables','mv27','other'];
  g.innerHTML=order.filter(k=>groups[k]).map(k=>{
    const group=groups[k];
    const cards=group.items.map(l=>{
@@ -610,6 +649,7 @@ function renderLicenses(list){
      else action='<span class="btn" style="opacity:.45">SIN ACCESO</span>';
      // Quimera retirada temporalmente del portal; no modificar licencias.
      if(isPrintable&&active)action='<a class="btn primary" href="../descargas/">VER MIS DESCARGAS</a><button class="btn" onclick="copyCode(\''+escapeHtml(l.activation_code||'')+'\');return false">COPIAR CÓDIGO</button>';
+     if(active&&l.product_code==='PC-MV27-PACK')action='<button class="btn primary" onclick="openCategory(&quot;mv27&quot;)">ABRIR SUMMER PARTY PACK</button>';
      if(quimeraPaused) action='<span class="btn" style="opacity:.78;pointer-events:none">PRÓXIMAMENTE · EN REDISEÑO</span>';
      const isVr800=active&&['TORRE-MEGA','T5XL-001','MONSTER-001'].includes(l.product_code);
      if(isVr800){
