@@ -7,7 +7,78 @@
   html=html.replace("let html=new TextDecoder().decode(ab);","let html=new TextDecoder().decode(ab);html=html.replaceAll('Mini · 8 cm','Mini').replaceAll('Normal · 12 cm','Normal').replaceAll('XL · 17 cm','XL');");
   html=html.replaceAll('XL · 17 cm: frente y dorso se imprimen en 2 hojas A4, una por hoja.','XL: frente y dorso se imprimen en 2 hojas A4, una por hoja.');
   html=html.replace('psq-catalog-v27.js?v=2711','psq-catalog-v27.js?v=3424');
-  html=html.replace("document.open();document.write(html);document.close();","html=html.replace('</body>','<script src=\"./psq-baseline-v298.js?v=2981\"><\\/script></body>');document.open();document.write(html);document.close();");
+  // Se ejecuta dentro del ámbito privado del motor aprobado.
+  function connectPrint(){
+    // El script posterior del catálogo sobrescribe onclick fuera del ámbito del editor.
+    // Conservar el acceso al lienzo del núcleo y no exportar una base incompleta.
+    document.addEventListener('DOMContentLoaded',()=>{
+      const done=$('#editorDone');
+      done.onclick=()=>{
+        try{
+          if(editor.baseSrc&&!baseImage?.naturalWidth)throw Error('base');
+          drawEditor();
+          $('#exportPreview').src=canvas.toDataURL('image/png');
+          show('export');
+        }catch{
+          toast(document.documentElement.lang==='en'?'Unable to prepare design. Reopen the character.':'No se pudo preparar el diseño. Reabrí el personaje.');
+        }
+      };
+    },{once:true});
+    const renderBasePrint=renderPrint;
+    const mode=document.createElement('button');
+    mode.id='psqVariant';
+    $('#doPrint').before(mode);
+    let english=false;
+    window.addEventListener('psq:languagechange',()=>{if($('#print').classList.contains('active'))renderPrint()});
+    mode.onclick=()=>{
+      if(printState.mode==='remix')printState.mirror=!printState.mirror;
+      else printState.line=!printState.line;
+      renderPrint();
+    };
+    renderPrint=function(){
+      english=document.documentElement.lang.startsWith('en');
+      const s=printState;
+      if(!s.front)return;
+      const remix=s.mode==='remix';
+      if(remix){
+        s.originalBack??=s.back;
+        s.mirror??=true;
+        s.back=s.mirror?s.front:s.originalBack;
+        mode.hidden=!editor.sourceId;
+        mode.textContent=s.mirror?(english?'Use original back':'Usar dorso original'):(english?'Mirror design':'Dorso en espejo');
+      }else{
+        const a=getChar(activeCharacter).assets;
+        s.front=a[s.line?'coloring':'front_print'].path;
+        s.back=a[s.line?'coloring_back':'back_print'].path;
+        mode.hidden=false;
+        mode.textContent=s.line?'Color':(english?'Coloring':'Para colorear');
+      }
+      renderBasePrint();
+      if(remix&&s.mirror){
+        const back=document.querySelectorAll('#printArea img')[1];
+        back.dataset.mirror='1';back.style.transform='scaleX(-1)';
+        $('#print .page-head p').textContent+=english?' · Mirrored back':' · Dorso en espejo';
+      }else if(remix){
+        $('#print .page-head p').textContent+=english?' · Original back may differ in size':' · El dorso original puede diferir en tamaño';
+      }
+      if(s.line)$('#printTitle').textContent+=english?' · Coloring':' · Para colorear';
+    };
+  }
+  function extendCore(source,bridge){
+    const marker="$$('[data-size]').forEach(b=>b.onclick";
+    if(!source.includes(marker))throw Error('PSQ-PRINT-01: motor incompatible');
+      source=source.replace("function openCharacter(id){","function openCharacter(id){document.getElementById('character').dataset.psqId=id;");
+      source=source.replace("renderHome();renderCollections();","document.addEventListener('DOMContentLoaded',()=>{renderHome();renderCollections()});renderHome();renderCollections();");
+      source=source.replace("function blankEditor(){","function blankEditor(){document.getElementById('editorDone').disabled=false;");
+      source=source.replace("baseImage.onload=drawEditor;baseImage.src=src","const im=baseImage,done=document.getElementById('editorDone');done.disabled=true;im.onload=()=>{if(im===baseImage){drawEditor();done.disabled=false}};im.onerror=()=>{if(im===baseImage)toast(document.documentElement.lang==='en'?'Reopen character':'Reabr\u00ed el personaje')};im.src=src");
+    return source.replace('function loadBase(src){baseImage=new Image();','function loadBase(src){baseImage=new Image();baseImage.crossOrigin="anonymous";')
+      .replace(marker,()=>bridge+marker)
+      .replace('</body>','<script src="./psq-baseline-v298.js?v=2981"><\/script><script src="./psq-print-01.js?v=3002"><\/script></body>');
+  }
+  const write='document.open();document.write(html);document.close();';
+  const bridge='('+connectPrint.toString()+')();';
+  html=html.replace('psq-viewer-v28.js?v=2801','psq-viewer-v30.js?v=3002')
+    .replace(write,()=> 'html=('+extendCore.toString()+')(html,'+JSON.stringify(bridge)+');'+write);
   document.open();document.write(html);document.close();
  }catch(e){document.querySelector('.spin').style.display='none';document.getElementById('msg').textContent='No pude abrir la fábrica: '+String(e.message||e);}
 })();
