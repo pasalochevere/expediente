@@ -71,6 +71,8 @@
       source=source.replace("renderHome();renderCollections();","document.addEventListener('DOMContentLoaded',()=>{renderHome();renderCollections()});renderHome();renderCollections();");
       source=source.replace("function blankEditor(){","function blankEditor(){document.getElementById('editorDone').disabled=false;");
       source=source.replace("baseImage.onload=drawEditor;baseImage.src=src","const im=baseImage,done=document.getElementById('editorDone');done.disabled=true;im.onload=()=>{if(im===baseImage){drawEditor();done.disabled=false}};im.onerror=()=>{if(im===baseImage)toast(document.documentElement.lang==='en'?'Reopen character':'Reabr\u00ed el personaje')};im.src=src");
+    source=source.replace("function collectionDesc(id){","function collectionDesc(id){if(id==='cosmic_friends')return 'Planetas, estrellas y amigos del espacio para armar.';if(id==='magic_objects')return 'Objetos mágicos para recortar, personalizar y armar.';if(id==='ocean_buddies')return 'Amigos del océano para imprimir, colorear y armar.';")
+      .replace('PSQ 2.8 · Creator Plus','PSQ 3.0 · Creator Plus');
     return source.replace('function loadBase(src){baseImage=new Image();','function loadBase(src){baseImage=new Image();baseImage.crossOrigin="anonymous";')
       .replace(marker,()=>bridge+marker)
       .replace('</body>','<script src="./psq-baseline-v298.js?v=2981"><\/script><script src="./psq-print-01.js?v=3002"><\/script></body>');
@@ -79,6 +81,7 @@
   const bridge='('+connectPrint.toString()+')();';
   html=html.replace('psq-viewer-v28.js?v=2801','psq-viewer-v30.js?v=3002')
     .replace(write,()=> 'html=('+extendCore.toString()+')(html,'+JSON.stringify(bridge)+');'+write);
+  html=html.replace("psq-i18n-v26.js?v=2600","psq-i18n-v26.js?v=3003");
   document.open();document.write(html);document.close();
  }catch(e){document.querySelector('.spin').style.display='none';document.getElementById('msg').textContent='No pude abrir la fábrica: '+String(e.message||e);}
 })();
