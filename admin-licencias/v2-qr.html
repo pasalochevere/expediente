@@ -18,7 +18,8 @@ function licenseData(doc){
   const code=doc.getElementById('purchaseCode')?.textContent?.trim()||'';
   const product=doc.getElementById('resultTitle')?.textContent?.trim()||'PasaloChevere';
   const meta=doc.getElementById('resultMeta')?.textContent?.trim()||'';
-  const saleRef=doc.getElementById('saleRef')?.value?.trim()||'';
+  const mvSale=meta.match(/Referencia:\s*ML:PC-MV27-PACK:(\d{16})\s*$/);
+  const saleRef=mvSale ? mvSale[1] : doc.getElementById('saleRef')?.value?.trim()||'';
   return {code,product,meta,saleRef};
 }
 function printLabels(doc,copies){
