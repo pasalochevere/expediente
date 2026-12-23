@@ -15,7 +15,7 @@
     exp002:{title:'Hotel Orfeo · 317',subtitle:'Expedientes · Caso 002',family:'MISTERIO · INVESTIGACIÓN',cover:'Hotel Orfeo · 317',description:'Una experiencia inmersiva para tres jugadores con roles privados, pistas y caminos variables.',accent:'#d4b26a'},
     tarot:{title:'Guía Interactiva de Tarot',subtitle:'Tiradas · práctica · lectura guiada',family:'BIENESTAR · TAROT',cover:'Guía Interactiva de Tarot',description:'Explorá cartas y tiradas con práctica guiada y herramientas para desarrollar tu lectura.',accent:'#b995d1'},
     vincores:{title:'Víncores',subtitle:'Campo de vínculos interactivo',family:'BIENESTAR · VÍNCULOS',cover:'Víncores Digital',description:'Representá vínculos, posiciones, escenas y emociones dentro de un espacio interactivo.',accent:'#76b5a2'},
-    squishy:{title:'PAPER SQUISHY FACTORY',subtitle:'Creator Plus · 50 diseños actuales',family:'CREATIVOS · FACTORY',cover:'PAPER SQUISHY FACTORY',description:'Elegí, personalizá e imprimí tus Paper Squishies desde una fábrica creativa en expansión.',accent:'#d98eb2'},
+    squishy:{title:'PAPER SQUISHY FACTORY',subtitle:'Creator Plus · Diseños para imprimir',family:'CREATIVOS · FACTORY',cover:'PAPER SQUISHY FACTORY',description:'Elegí, personalizá e imprimí tus Paper Squishies desde una fábrica creativa en expansión.',accent:'#d98eb2'},
     quimera:{title:'Quimera',subtitle:'Investigación · Escape room procedural',family:'MISTERIO · EXPERIENCIA',cover:'Quimera',description:'Una investigación rejugable con salas, pistas y recorridos que cambian entre partidas.',accent:'#c7a568'}
   };
 
@@ -38,7 +38,7 @@
     if(type==='exp001'||raw.includes('CASO 001')||raw.includes('ULTIMA REUNION'))return PRODUCTS.exp001;
     if(type==='exp002'||raw.includes('CASO 002')||raw.includes('HOTEL ORFEO')||raw.includes('HABITACION 317'))return PRODUCTS.exp002;
     if(type==='tarot'||raw.includes('MESA TAROT')||raw.includes('GUIA INTERACTIVA DE TAROT'))return PRODUCTS.tarot;
-    if(type==='vincores'||raw.includes('VINCORES'))return PRODUCTS.vincores;
+    if(card.dataset.productCode==='VINC-001'||type==='vincores'||raw.includes('VINCORES'))return PRODUCTS.vincores;
     if(type==='squishy'||raw.includes('PAPER SQUISHY'))return PRODUCTS.squishy;
     if(raw.includes('QUIMERA'))return PRODUCTS.quimera;
     if(type==='math'||raw.includes('CHEVERE KIDS')&&raw.includes('MATEMATICA')){

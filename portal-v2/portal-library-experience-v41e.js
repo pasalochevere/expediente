@@ -69,7 +69,7 @@
     },
     'PSQ-FACTORY':{
       kicker:'CREATIVOS · FACTORY',headline:'Elegí un diseño, personalizalo y preparalo para imprimir.',
-      tags:['50 diseños','5 colecciones','Creator Plus'],format:'Factory digital',use:'Editor + biblioteca',focus:'Crear e imprimir',
+      tags:['Diseños imprimibles','Colecciones','Creator Plus'],format:'Factory digital',use:'Editor + biblioteca',focus:'Crear e imprimir',
       a:'#864060',b:'#210e18',symbol:'✂',
       samples:['Elegí un personaje','Personalizá detalles','Imprimibles habilitados con licencia activa']
     }

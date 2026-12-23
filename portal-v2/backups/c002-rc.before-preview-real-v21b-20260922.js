@@ -31,7 +31,7 @@
     if(!document.getElementById('pc-preview-real-v2-js')){
       const js=document.createElement('script');
       js.id='pc-preview-real-v2-js';
-      js.src='portal-preview-real-v2.js?v=lib1';
+      js.src='portal-preview-real-v2.js?v=lib2';
       js.defer=true;
       document.head.appendChild(js);
     }else if(typeof window.pcApplyPreviewRealV2==='function'){
@@ -52,7 +52,7 @@
     if(!js){
       js=document.createElement('script');
       js.id='pc-library-experience-v41e-js';
-      js.src='portal-library-experience-v41e.js?v=lib1';
+      js.src='portal-library-experience-v41e.js?v=lib2';
       js.defer=true;
       js.addEventListener('load',ensurePreviewRealV2,{once:true});
       document.head.appendChild(js);
@@ -79,7 +79,7 @@
     if(!js){
       js=document.createElement('script');
       js.id='pc-payment-trust-v41d-js';
-      js.src='portal-payment-trust-v41d.js?v=lib1';
+      js.src='portal-payment-trust-v41d.js?v=lib2';
       js.defer=true;
       js.addEventListener('load',ensureLibraryExperienceV41E,{once:true});
       document.head.appendChild(js);
@@ -106,7 +106,7 @@
     if(!js){
       js=document.createElement('script');
       js.id='pc-cover-system-v41c-js';
-      js.src='portal-cover-system-v41c.js?v=lib1';
+      js.src='portal-cover-system-v41c.js?v=lib2';
       js.defer=true;
       js.addEventListener('load',ensurePaymentTrustV41D,{once:true});
       document.head.appendChild(js);
@@ -133,7 +133,7 @@
     if(!js){
       js=document.createElement('script');
       js.id='pc-product-mapping-v41b-js';
-      js.src='portal-product-mapping-v41b.js?v=lib1';
+      js.src='portal-product-mapping-v41b.js?v=lib2';
       js.defer=true;
       js.addEventListener('load',ensureCoverSystemV41C,{once:true});
       document.head.appendChild(js);
@@ -160,7 +160,7 @@
     if(!js){
       js=document.createElement('script');
       js.id='pc-smartcards-v41a-js';
-      js.src='portal-smartcards-v41a.js?v=lib1';
+      js.src='portal-smartcards-v41a.js?v=lib2';
       js.defer=true;
       js.addEventListener('load',ensureProductMappingV41B,{once:true});
       document.head.appendChild(js);
@@ -186,7 +186,7 @@
     if(!js){
       js=document.createElement('script');
       js.id='pc-premium-v4-js';
-      js.src='portal-premium-v4.js?v=lib1';
+      js.src='portal-premium-v4.js?v=lib2';
       js.defer=true;
       js.addEventListener('load',ensureSmartCardsV41A,{once:true});
       document.head.appendChild(js);
@@ -200,7 +200,7 @@
   };
 
   const base=document.createElement('script');
-  base.src='c002-rc-base.js?v=lib1';
+  base.src='c002-rc-base.js?v=lib2';
   base.onload=()=>{
     const ensureMercadoPago=()=>{
       const account=document.getElementById('accountBox');

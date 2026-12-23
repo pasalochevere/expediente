@@ -245,6 +245,9 @@ body.pcV50PortalReady.pcV51Ready[data-pc-v5-view="library"] section#myGames{disp
 #myGamesGrid{order:1}
 #myGames>*{min-width:0}
 .pcV51Cover .pcCoverArt,.pcContinueTile .pcCoverArt{opacity:.18}
+.pcV51Cover :is(.pc58Poster,.pc59Poster,.pc60Poster)>:not(img),.pcContinueTile :is(.pc58Poster,.pc59Poster,.pc60Poster)>:not(img){visibility:hidden!important}
+#myGames .pcFilterRail{flex-wrap:wrap;overflow:visible}
+#myGames .pcFilterChip{white-space:normal}
 #pcTypes:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
 #pcTypes button{background:#191923;border:1px solid #ffffff38;border-radius:24px;color:#eee;padding:11px 15px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
 #pcTypes button[aria-pressed=true]{background:#f3bd54;color:#19151a;border-color:transparent}
@@ -974,7 +977,7 @@ function closeCategories(){
 
 sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')closeOnline();setTimeout(renderSession,0)});
 setTimeout(renderSession,100);setTimeout(loadCatalog,120);setTimeout(renderPaymentReturn,160);
-</script><script src="c002-rc.js?v=lib1"></script><script>
+</script><script src="c002-rc.js?v=lib2"></script><script>
 /* MASK-NAV-20: el estado lo determina el catálogo privado, nunca este HTML. */
 (function(){
  const state=document.getElementById("navidad-mask-state"),note=document.getElementById("navidad-mask-note"),actions=document.getElementById("navidad-mask-actions");
