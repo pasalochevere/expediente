@@ -527,7 +527,7 @@ function showActivatedGames(licenses){
    pcPendingActivations.push(immediate);
  }
  pcLibraryRows=mergeMyGamesWithNewActivations(pcLibraryRows);
- renderLicenses(pcLibraryRows);
+ renderLibraryWithOnline(pcLibraryRows);
  const library=document.getElementById('myGames');
  if(library){
    library.classList.remove('hidden');
@@ -560,13 +560,13 @@ async function loadMyGames(){
    const d=await callAccess({action:'me'});
    if(request!==pcLibraryRequest)return false;
    pcLibraryRows=mergeMyGamesWithNewActivations(d.licenses||[]);
-   renderLicenses(pcLibraryRows);
+   renderLibraryWithOnline(pcLibraryRows);
    return true;
  }catch(e){
    console.warn('No se pudo actualizar Mis juegos',e);
    if(pcPendingActivations.length){
      pcLibraryRows=mergeMyGamesWithNewActivations(pcLibraryRows);
-     renderLicenses(pcLibraryRows);
+     renderLibraryWithOnline(pcLibraryRows);
    }
    return false;
  }
@@ -705,9 +705,19 @@ function licenseCategory(l){
  if(code.includes('VINC')||name.includes('VÍNCORES')||name.includes('VINCORES')||code.startsWith('TAROT-')||name.includes('MESA TAROT'))return {key:'wellbeing',label:'✦ BIENESTAR & VÍNCULOS'};
  return {key:'other',label:'OTROS ACCESOS'};
 }
-function renderLicenses(list){
+// The legacy creative library replaces window.renderLicenses at runtime.
+const onlineRenderer=renderLicenses;
+function renderLibraryWithOnline(list){
+ const online=list.filter(l=>l.product_code==='PC-BMF27-PACK');
+ if(!online.length||window.renderLicenses===onlineRenderer)return renderLicenses(list);
+ renderLicenses(list.filter(l=>l.product_code!=='PC-BMF27-PACK'));
+ const slot=document.createElement('div');
+ onlineRenderer(online,slot);
+ document.getElementById('myGamesGrid').prepend(...slot.children);
+}
+function renderLicenses(list,target){
  list=collapseMPLicenses((list||[]).filter(l=>l.product_code!=='TOWER-JAM'));
- const sec=document.getElementById('myGames'),g=document.getElementById('myGamesGrid');
+ const sec=document.getElementById('myGames'),g=target||document.getElementById('myGamesGrid');
  if(!list.length){sec.classList.add('hidden');g.innerHTML='';return}
  sec.classList.remove('hidden');
  const groups={};
