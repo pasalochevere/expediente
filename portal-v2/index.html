@@ -326,8 +326,8 @@ button,input{font:inherit}.wrap{max-width:1180px;margin:auto;padding:20px 20px 4
 <article id="mv27" data-product-code="PC-MV27-PACK" style="max-width:900px;margin:auto;padding:18px;background:#10243a;color:white;border-radius:20px">
 <img width="165" src="01_Portada_Summer_Party_Pack.png" alt="Summer Party Pack">
 <h2>Summer Party Pack — Modo Verano 2027 Premium</h2><b>ARS 14.990 · Una licencia para los tres juegos</b>
-<p>Activá tu código en el portal. Abrí el HTML descargado y elegí el juego. Para imprimir usá A4 horizontal. Las reglas están en cada PDF.</p>
-<button class="btn primary" data-file="Modo_Verano_2027_V31.html">Descargar interactivo V3.1</button>
+<p>Activá tu código en el portal. Tocá JUGAR ONLINE y elegí el juego. Para imprimir usá A4 horizontal. Las reglas están en cada PDF.</p>
+<button class="btn primary" data-play>JUGAR ONLINE</button>
 <a class="btn" href="https://open.spotify.com/playlist/0erjACNtOnFR1uMpfVVNBT" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;text-decoration:none">Abrir playlist en Spotify ↗</a><p role="status"></p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr));gap:14px"><div><img width="165" src="03_Bingo_Musical_Summer_Hits_2027.png" alt="Summer Hits"><h3>Summer Hits</h3><button class="btn" data-file="Bingo_Musical_Summer_Hits_2027_Premium.pdf">Color</button><button class="btn" data-file="Bingo_Musical_Summer_Hits_2027_Eco.pdf">Eco</button></div>
 <div><img width="165" src="04_Bingo_Playero.png" alt="Bingo Playero"><h3>Bingo Playero</h3><button class="btn" data-file="02_Bingo_Playero_Premium.pdf">Color</button><button class="btn" data-file="02_Bingo_Playero_Eco.pdf">Eco</button></div>
@@ -336,6 +336,14 @@ button,input{font:inherit}.wrap{max-width:1180px;margin:auto;padding:20px 20px 4
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
  const box=document.querySelector('#mv27'),msg=box.querySelector('[role=status]');
+ box.querySelector('[data-play]').onclick=async function(){
+  try{
+   const {licenses}=await callAccess({action:'me'});
+   const lic=licenses.find(l=>l.product_code==='PC-MV27-PACK'&&l.status==='active'&&Date.parse(l.expires_at)>Date.now());
+   if(!lic)throw Error();
+   await playOnline(this,lic.activation_code);
+  }catch{msg.textContent='Ingresá con tu cuenta y activá tu licencia de Modo Verano.'}
+ };
  if(location.hash==='#mv27')openCategory('mv27');
  async function api(body){
   const {data,error}=await sb.functions.invoke('pasalochevere-digital-delivery',{body});
@@ -347,7 +355,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{
    const p=(await api({action:'me'})).products.find(p=>p.product_code==='PC-MV27-PACK'&&p.status==='active'&&Date.parse(p.expires_at)>Date.now());
    const f=p.files.find(f=>f.file_name===btn.dataset.file);
-   const d=await api({action:'request_download',license_id:p.license_id,asset_id:f.id});
+   const d=await api({action:'request_download',license_id:p.license_id,asset_id:f.id,device_id:deviceId()});
    const bytes=Uint8Array.from(atob(d.content_b64),c=>c.charCodeAt(0));
    if(bytes.length!==f.file_size||d.file_name!==f.file_name)throw Error();
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));a.download=f.file_name;
@@ -611,9 +619,15 @@ let onlineRoom=null;
 function closeOnline(){
  if(onlineRoom)onlineRoom.end();
 }
-async function playOnline(button){
+async function playOnline(button,mvCode){
  if(onlineRoom)return;
- const sku=button.dataset.online,code=button.dataset.activation;
+ const sku=mvCode?'PC-MV27-PACK':button.dataset.online,code=mvCode||button.dataset.activation;
+ const summer=sku==='PC-MV27-PACK';
+ let stateKey;
+ function saveGame(e){
+  if(!frame||!stateKey||e.source!==frame.contentWindow||e.origin!=='null'||e.data?.kind!=='save')return;
+  if(typeof e.data.state==='string'&&e.data.state.length<200000)try{localStorage.setItem(stateKey,e.data.state)}catch{}
+ }
  const box=document.createElement('dialog');
  box.id='onlineGame';
  box.setAttribute('aria-label','Juego online');
@@ -626,6 +640,7 @@ async function playOnline(button){
  function cleanup(){
   clearTimeout(timer);clearTimeout(expiry);clearTimeout(deadline);
   document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',end);
+  if(summer)window.removeEventListener('message',saveGame);
   if(frame)frame.remove();
  }
  function end(){
@@ -652,14 +667,22 @@ async function playOnline(button){
    const {data,error}=await sb.functions.invoke('pasalochevere-digital-delivery',{body:{action:first?'play_online':'check_online',product_code:sku,activation_code:code,device_id:id}});
    if(closed||blocked)return;
    const remaining=Number(data?.remaining)-(Date.now()-start);
-   if(error||!data?.ok||!(remaining>0)||first&&!data.view)throw Error('Acceso no disponible. Revisá tu licencia, dispositivo y conexión.');
+   if(error||!data?.ok||!(remaining>0)||first&&!(summer?data.game:data.view))throw Error('Acceso no disponible. Revisá tu licencia, dispositivo y conexión.');
    clearTimeout(expiry);
    if(remaining<2147483647)expiry=setTimeout(()=>stop('La licencia venció.'),remaining);
    if(first){
     frame=document.createElement('iframe');frame.title='Bingo Musical Fiestas Premium';
     frame.style.cssText='display:block;flex:1 1 0;min-height:0;width:100%;border:0;background:#f8f5ed';
     frame.referrerPolicy='no-referrer';
-    frame.srcdoc=data.view;
+    if(summer){
+     frame.title='Summer Party Pack';
+     frame.sandbox='allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox';
+     stateKey='pc-verano-v31:'+data.stateId;
+     let saved=null;
+     try{saved=localStorage.getItem(stateKey)}catch{}
+     window.addEventListener('message',saveGame);
+     frame.srcdoc=window.mv08View(data.game,saved);
+    }else frame.srcdoc=data.view;
     box.append(frame);
    }
    frame.style.visibility=document.hidden?'hidden':'visible';
@@ -708,9 +731,9 @@ function licenseCategory(l){
 // The legacy creative library replaces window.renderLicenses at runtime.
 const onlineRenderer=renderLicenses;
 function renderLibraryWithOnline(list){
- const online=list.filter(l=>l.product_code==='PC-BMF27-PACK');
+ const online=list.filter(l=>['PC-BMF27-PACK','PC-MV27-PACK'].includes(l.product_code));
  if(!online.length||window.renderLicenses===onlineRenderer)return renderLicenses(list);
- renderLicenses(list.filter(l=>l.product_code!=='PC-BMF27-PACK'));
+ renderLicenses(list.filter(l=>!online.includes(l)));
  const slot=document.createElement('div');
  onlineRenderer(online,slot);
  document.getElementById('myGamesGrid').prepend(...slot.children);
@@ -743,7 +766,7 @@ function renderLicenses(list,target){
      // Quimera retirada temporalmente del portal; no modificar licencias.
      if(isPrintable&&active)action='<a class="btn primary" href="../descargas/">VER MIS DESCARGAS</a><button class="btn" onclick="copyCode(\''+escapeHtml(l.activation_code||'')+'\');return false">COPIAR CÓDIGO</button>';
      if(active&&l.product_code==='PC-BMF27-PACK')action='<button type="button" class="btn primary" data-online="PC-BMF27-PACK" data-activation="'+escapeHtml(l.activation_code)+'" onclick="playOnline(this)">JUGAR AHORA</button><a class="btn" href="../descargas/" onclick="openGame(this.dataset.activation,this.href);return false" data-activation="'+escapeHtml(l.activation_code)+'">DESCARGAR PDF</a>';
-     if(active&&l.product_code==='PC-MV27-PACK')action='<button class="btn primary" onclick="openCategory(&quot;mv27&quot;)">ABRIR SUMMER PARTY PACK</button>';
+     if(active&&l.product_code==='PC-MV27-PACK')action='<button type="button" class="btn primary" data-online="PC-MV27-PACK" data-activation="'+escapeHtml(l.activation_code)+'" onclick="playOnline(this)">JUGAR ONLINE</button><a class="btn" href="../descargas/" onclick="openGame(this.dataset.activation,this.href);return false" data-activation="'+escapeHtml(l.activation_code)+'">DESCARGAR PDF</a>';
      if(quimeraPaused) action='<span class="btn" style="opacity:.78;pointer-events:none">PRÓXIMAMENTE · EN REDISEÑO</span>';
      const isVr800=active&&['TORRE-MEGA','T5XL-001','MONSTER-001'].includes(l.product_code);
      if(isVr800){
@@ -982,4 +1005,4 @@ setTimeout(renderSession,100);setTimeout(loadCatalog,120);setTimeout(renderPayme
  }).catch(()=>{state.textContent="● CONSULTÁ DISPONIBILIDAD";note.textContent="No pudimos confirmar el estado en este momento. Consultanos antes de comprar.";});
 })();
 </script>
-</body></html>
+<script src="./mv08.js?v=8"></script></body></html>
