@@ -50,7 +50,7 @@
       }
     }
     if(!section.querySelector('.pcContinueHead')){
-      section.innerHTML='<div class="pcContinueHead"><div><small>ACCESO RÁPIDO</small><h3>Seguí jugando</h3></div><span>Recientes y accesos activos</span></div><div class="pcContinueRail"></div>';
+      section.innerHTML='<div class="pcContinueHead"><div><small>ACCESO RÁPIDO</small><h3>Retomá donde dejaste</h3></div><span>Recientes y accesos activos</span></div><div class="pcContinueRail"></div>';
     }else{
       const aside=section.querySelector('.pcContinueHead > span');
       if(aside)aside.textContent='Recientes y accesos activos';

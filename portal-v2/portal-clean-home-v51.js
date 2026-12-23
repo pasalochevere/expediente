@@ -90,7 +90,7 @@
   function ensureViewBar(section,kind){
     if(!section||section.querySelector(`.pcV51ViewBar[data-view="${kind}"]`))return;
     const bar=document.createElement('div');bar.className='pcV51ViewBar';bar.dataset.view=kind;
-    bar.innerHTML=`<div><small>${kind==='library'?'MIS JUEGOS':'EXPLORAR'}</small><h2>${kind==='library'?'Mi biblioteca':'Experiencias PasaloChevere'}</h2></div><button class="pcV51Back" type="button">← Inicio</button>`;
+    bar.innerHTML=`<div><small>${kind==='library'?'TUS ACCESOS':'EXPLORAR'}</small><h2>${kind==='library'?'Mi biblioteca':'Experiencias PasaloChevere'}</h2></div><button class="pcV51Back" type="button">← Inicio</button>`;
     bar.querySelector('button').addEventListener('click',()=>setView('home'));
     section.insertBefore(bar,section.firstChild);
   }
@@ -101,7 +101,7 @@
     if(cards.length||!hasSession()){empty?.remove();return}
     if(!empty){
       empty=document.createElement('div');empty.className='pcV51EmptyLibrary';
-      empty.innerHTML='<div class="eyebrow">TU BIBLIOTECA</div><h3>Todavía no tenés juegos activos.</h3><p>Explorá el catálogo, comprá una experiencia o activá el código recibido con una compra física o invitación.</p><div class="pcV51ContinueActions"><button type="button" class="pcV51Primary" data-empty-explore>EXPLORAR JUEGOS</button><button type="button" class="pcV51Secondary" data-empty-activate>ACTIVAR COMPRA</button></div>';
+      empty.innerHTML='<div class="eyebrow">TU BIBLIOTECA</div><h3>Todavía no tenés productos activos.</h3><p>Explorá el catálogo, comprá una experiencia o activá el código recibido con una compra física o invitación.</p><div class="pcV51ContinueActions"><button type="button" class="pcV51Primary" data-empty-explore>EXPLORAR CATÁLOGO</button><button type="button" class="pcV51Secondary" data-empty-activate>ACTIVAR COMPRA</button></div>';
       section.appendChild(empty);
       empty.querySelector('[data-empty-explore]')?.addEventListener('click',()=>setView('explore'));
       empty.querySelector('[data-empty-activate]')?.addEventListener('click',()=>window.pcV50OpenActivation?.());
@@ -114,7 +114,7 @@
     if(home.dataset.sig===signature)return home;
     home.dataset.sig=signature;
     home.innerHTML=`
-      <div class="pcV51Intro"><div><small>PASALOCHEVERE · JUEGOS Y EXPERIENCIAS</small><h1>Explorá. Elegí. Jugá.</h1></div><p>El catálogo es público. Mirá juegos, precios y previews sin registrarte. El correo se pide recién para comprar, activar o entrar a Mis juegos.</p></div>
+      <div class="pcV51Intro"><div><small>PASALOCHEVERE · BIBLIOTECA DIGITAL</small><h1>Elegí. Explorá. Disfrutá.</h1></div><p>El catálogo es público. Consultá productos, precios y vistas previas sin registrarte. El correo se pide recién para comprar, activar o entrar a Mi biblioteca.</p></div>
       <div class="pcV51Grid">
         <article class="pcV51Continue pcV51PublicFeature">
           <div class="pcV51Cover"></div>
@@ -122,12 +122,12 @@
             <div class="pcV51Kicker">CATÁLOGO PASALOCHEVERE</div>
             <h2>Encontrá tu próxima experiencia.</h2>
             <p>Pareja, familia, misterio, bienestar y creatividad. Entrá a cada categoría, mirá la preview y comprá cuando quieras.</p>
-            <div class="pcV51ContinueActions"><button type="button" class="pcV51Primary" data-public-explore>VER TODOS LOS JUEGOS</button><button type="button" class="pcV51Secondary" data-public-activate>YA COMPRÉ · ACTIVAR</button></div>
+            <div class="pcV51ContinueActions"><button type="button" class="pcV51Primary" data-public-explore>VER CATÁLOGO</button><button type="button" class="pcV51Secondary" data-public-activate>YA COMPRÉ · ACTIVAR</button></div>
           </div>
         </article>
         <div class="pcV51Side">
-          <button type="button" class="pcV51Action" data-go="explore"><span class="pcV51ActionIcon">${svg('explore')}</span><span class="pcV51ActionCopy"><small>CATÁLOGO PÚBLICO</small><b>Explorar juegos</b><span>Previews, detalles y compra. No necesitás código para mirar.</span></span><span class="pcV51ActionArrow">→</span></button>
-          <button type="button" class="pcV51Action" data-go="library"><span class="pcV51ActionIcon">${svg('library')}</span><span class="pcV51ActionCopy"><small>${logged?'TU BIBLIOTECA':'YA SOS CLIENTE'}</small><b>Mis juegos</b><span>${logged?'Entrá a tus accesos y continuá jugando.':'Validá tu correo sólo cuando quieras entrar a tu biblioteca.'}</span></span><span class="pcV51ActionArrow">→</span></button>
+          <button type="button" class="pcV51Action" data-go="explore"><span class="pcV51ActionIcon">${svg('explore')}</span><span class="pcV51ActionCopy"><small>CATÁLOGO PÚBLICO</small><b>Explorar catálogo</b><span>Previews, detalles y compra. No necesitás código para mirar.</span></span><span class="pcV51ActionArrow">→</span></button>
+          <button type="button" class="pcV51Action" data-go="library"><span class="pcV51ActionIcon">${svg('library')}</span><span class="pcV51ActionCopy"><small>${logged?'TU BIBLIOTECA':'YA SOS CLIENTE'}</small><b>Mi biblioteca</b><span>${logged?'Volvé a tus productos y consultá tus accesos.':'Validá tu correo sólo cuando quieras entrar a tu biblioteca.'}</span></span><span class="pcV51ActionArrow">→</span></button>
         </div>
       </div>`;
     renderPublicCover(home.querySelector('.pcV51Cover'));
@@ -151,31 +151,31 @@
 
     const choice=chooseHero(cards),card=choice.card;if(!card)return renderPublicHome(home,cards);
     const signature=[codeForCard(card),cards.length,cards.filter(isActive).length,cards.filter(isPending).length,recents().map(x=>x.code).join('|')].join('::');
-    if(home.dataset.sig===signature)return home;
-    home.dataset.sig=signature;
+    if(home.dataset.sig===signature&&home._source===card)return home;
+    home._source=card;home.dataset.sig=signature;
 
     const activeCount=cards.filter(isActive).length;
     const pending=isPending(card);
     home.innerHTML=`
-      <div class="pcV51Intro"><div><small>TU PORTAL PASALOCHEVERE</small><h1>Elegí. Entrá. Jugá.</h1></div><p>Tus juegos, el catálogo público y la gestión de accesos quedan separados para que encuentres todo rápido.</p></div>
+      <div class="pcV51Intro"><div><small>TU PORTAL PASALOCHEVERE</small><h1>Elegí. Explorá. Disfrutá.</h1></div><p>En Mi biblioteca podés abrir tus productos, consultar vencimientos y gestionar dispositivos.</p></div>
       <div class="pcV51Grid">
         <article class="pcV51Continue">
           <div class="pcV51Cover"></div>
           <div class="pcV51ContinueBody">
-            <div class="pcV51Kicker">${pending?'TU PRÓXIMO ACCESO':choice.recent?'CONTINUAR':'LISTO PARA JUGAR'}</div>
+            <div class="pcV51Kicker">${pending?'TU PRÓXIMO ACCESO':!isActive(card)?'REVISÁ TU ACCESO':choice.recent?'CONTINUAR':'ACCESO DISPONIBLE'}</div>
             <h2>${esc(titleOf(card))}</h2>
             <p>${esc(subtitleOf(card)||'Experiencia PasaloChevere')}</p>
-            <div class="pcV51ContinueActions"><button type="button" class="pcV51Primary">${pending?'ACTIVAR ACCESO':'ABRIR JUEGO'}</button></div>
+            <div class="pcV51ContinueActions"><button type="button" class="pcV51Primary">${pending?'ACTIVAR ACCESO':isActive(card)?esc(primaryAction(card)?.textContent||'ABRIR'):'MI BIBLIOTECA'}</button></div>
           </div>
         </article>
         <div class="pcV51Side">
-          <button type="button" class="pcV51Action" data-go="library"><span class="pcV51ActionIcon">${svg('library')}</span><span class="pcV51ActionCopy"><small>TUS JUEGOS</small><b>Mis juegos</b><span>${activeCount} ${activeCount===1?'acceso activo':'accesos activos'}${cards.length-activeCount>0?` · ${cards.length-activeCount} por revisar`:''}</span></span><span class="pcV51ActionArrow">→</span></button>
+          <button type="button" class="pcV51Action" data-go="library"><span class="pcV51ActionIcon">${svg('library')}</span><span class="pcV51ActionCopy"><small>TUS ACCESOS</small><b>Mi biblioteca</b><span>${activeCount} ${activeCount===1?'acceso activo':'accesos activos'}${cards.length-activeCount>0?` · ${cards.length-activeCount} por revisar`:''}</span></span><span class="pcV51ActionArrow">→</span></button>
           <button type="button" class="pcV51Action" data-go="explore"><span class="pcV51ActionIcon">${svg('explore')}</span><span class="pcV51ActionCopy"><small>CATÁLOGO PÚBLICO</small><b>Explorar</b><span>Descubrí experiencias que todavía no están en tu biblioteca.</span></span><span class="pcV51ActionArrow">→</span></button>
         </div>
       </div>`;
 
     renderCover(home.querySelector('.pcV51Cover'),card);
-    home.querySelector('.pcV51Primary')?.addEventListener('click',()=>openCard(card));
+    home.querySelector('.pcV51Primary')?.addEventListener('click',()=>isActive(card)||pending?openCard(card):setView('library'));
     home.querySelector('[data-go="library"]')?.addEventListener('click',()=>setView('library'));
     home.querySelector('[data-go="explore"]')?.addEventListener('click',()=>setView('explore'));
     return home;

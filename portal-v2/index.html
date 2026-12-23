@@ -234,17 +234,38 @@ button,input{font:inherit}.wrap{max-width:1180px;margin:auto;padding:20px 20px 4
 .pcSqArtGrid img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 6px #0003);padding:4px;min-width:0;min-height:0}
 .pcSqBadge{position:absolute;top:7px;left:7px;background:#ff4f85;color:white;padding:5px 8px;border-radius:8px;font-weight:950;font-size:.77rem;box-shadow:0 3px 9px #0005}
 .pcSqLabel{position:absolute;bottom:0;left:0;right:0;padding:10px 7px 8px;background:linear-gradient(0deg,#242035ee,#242035aa 70%,transparent);text-align:center;color:#fff;font-size:.74rem;font-weight:950;line-height:1.1;letter-spacing:.04em}
-</style></head><body><div class="wrap">
+</style><style>
+body.pcV50PortalReady.pcV51Ready[data-pc-v5-view="library"] section#myGames{display:flex!important;flex-direction:column}
+#myGames.hidden{display:none}
+#myGames>.pcV51ViewBar{order:-4}
+#pcTypes{order:-3}
+#myGames>.pcLibraryTools{order:-2}
+#myGames>.pcFilterEmpty{order:-1}
+#myGames>.pcV4LibrarySummary,#myGames>.pcContinueSection{order:3}
+#myGamesGrid{order:1}
+#myGames>*{min-width:0}
+.pcV51Cover .pcCoverArt,.pcContinueTile .pcCoverArt{opacity:.18}
+#pcTypes:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+#pcTypes button{background:#191923;border:1px solid #ffffff38;border-radius:24px;color:#eee;padding:11px 15px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+#pcTypes button[aria-pressed=true]{background:#f3bd54;color:#19151a;border-color:transparent}
+@media(max-width:600px){
+#pcTypes:not([hidden]){gap:6px;margin:10px 0}
+#pcTypes button{font-size:12px;padding:9px 10px}
+}
+#pcTypes button:focus-visible{outline:3px solid white}
+#myGamesGrid .libraryGroup[hidden],.pcV51Ready #myGames>.catalog-title{display:none!important}
+#myGamesGrid .pcSmartMainActions .primary,.pcV51ContinueActions .pcV51Primary{white-space:normal!important;overflow-wrap:anywhere;min-width:0;height:auto}
+</style><script src="./biblioteca.js?v=1"></script></head><body><div class="wrap">
 <header class="top"><div class="brandwrap"><div class="seal"><span>PASALO<br>CHEVERE</span></div><div class="brand">PASALOCHEVERE<small>ACCESO PERSONAL · BIBLIOTECA DIGITAL</small></div></div><div class="pill">VIGENCIA SEGÚN TU ACCESO · HASTA 2 DISPOSITIVOS</div></header>
 
 <section class="hero">
-  <div class="heroCopy"><div class="eyebrow">TODOS TUS JUEGOS, UN SOLO ACCESO</div><h1>ENTRÁ.<br><em>ELEGÍ.</em><br>JUGÁ.</h1><p>Una sola biblioteca para activar, abrir y volver a tus experiencias PasaloChevere. Juegos de pareja, misterio, familia, aprendizaje y vínculos, cada uno con su propia identidad.</p></div>
-  <div class="heroPanel"><div class="eyebrow">TU CUENTA PASALOCHEVERE</div><h2>Todos tus juegos y accesos, en un solo lugar.</h2><p>Activá códigos, abrí tus juegos y consultá tus accesos anteriores, vigencia y dispositivos desde la misma cuenta.</p><div class="heroStats"><div class="heroStat"><b>Todo</b><span>tu historial de accesos</span></div><div class="heroStat"><b>1</b><span>cuenta personal</span></div><div class="heroStat"><b>Flexible</b><span>vigencia según cada acceso</span></div><div class="heroStat"><b>2</b><span>dispositivos por acceso</span></div></div></div>
+  <div class="heroCopy"><div class="eyebrow">TU BIBLIOTECA DIGITAL</div><h1>Elegí.<br><em>Explorá.</em><br>Disfrutá.</h1><p>Una sola biblioteca para activar, abrir y volver a tus experiencias PasaloChevere. Juegos de pareja, misterio, familia, aprendizaje y vínculos, cada uno con su propia identidad.</p></div>
+  <div class="heroPanel"><div class="eyebrow">TU CUENTA PASALOCHEVERE</div><h2>Todos tus productos, en un solo lugar.</h2><p>Activá códigos, abrí tus productos y consultá tus accesos anteriores, vigencia y dispositivos desde la misma cuenta.</p><div class="heroStats"><div class="heroStat"><b>Todo</b><span>tu historial de accesos</span></div><div class="heroStat"><b>1</b><span>cuenta personal</span></div><div class="heroStat"><b>Flexible</b><span>vigencia según cada acceso</span></div><div class="heroStat"><b>2</b><span>dispositivos por acceso</span></div></div></div>
 </section>
-<section class="categoryHub" aria-label="Categorías de juegos">
-  <div class="categoryHubTitle"><div><div class="eyebrow">ELEGÍ TU EXPERIENCIA</div><h2>Entrá por categoría</h2></div><span>Los juegos viven adentro de cada familia. Abrí sólo la que te interesa.</span></div>
+<section class="categoryHub" aria-label="Categorías de productos">
+  <div class="categoryHubTitle"><div><div class="eyebrow">ELEGÍ TU EXPERIENCIA</div><h2>Entrá por categoría</h2></div><span>Elegí una categoría para ver sus productos.</span></div>
   <div class="categoryStrip">
-    <button class="catChip adult" type="button" data-category="adult" onclick="openCategory('adult')"><i>♥</i><b>PAREJA & ADULTOS</b><span>Pareja, amigos y previas +18.</span><small class="catCount">2 juegos</small></button>
+    <button class="catChip adult" type="button" data-category="adult" onclick="openCategory('adult')"><i>♥</i><b>PAREJA & ADULTOS</b><span>Pareja, amigos y previas +18.</span><small class="catCount">2 productos</small></button>
     <button class="catChip family" type="button" data-category="family" onclick="openCategory('family')"><i>★</i><b>FAMILIA & KIDS</b><span>Jugar, aprender y compartir.</span><small class="catCount">5 experiencias</small></button>
     <button class="catChip mystery" type="button" data-category="mystery" onclick="openCategory('mystery')"><i>⌕</i><b>MISTERIO & GRUPO</b><span>Casos, pistas y roles.</span><small class="catCount">2 casos</small></button>
     <button class="catChip wellbeing" type="button" data-category="wellbeing" onclick="openCategory('wellbeing')"><i>✦</i><b>BIENESTAR & VÍNCULOS</b><span>Explorar relaciones y emociones.</span><small class="catCount">1 herramienta</small></button>
@@ -376,7 +397,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 <h2>Bingo Musical 2026/2027</h2>
 <div><img src="Christmas.jpg" alt="Christmas Party · Navidad 2026"><img src="Midnight.jpg" alt="Midnight Party · Año Nuevo 2027"></div>
 <p><strong>ARS 12.990 · Una licencia para ambas fiestas</strong><br>60 cartones, 4 PDF y un interactivo. Acceso por 12 meses en hasta dos dispositivos.</p>
-<p>Activá tu código en el portal. En Mis juegos elegí JUGAR AHORA para abrir los dos bingos o DESCARGAR PDF para imprimir. El audio se reproduce por separado.</p>
+<p>Activá tu código en el portal. En Mi biblioteca elegí el pack para abrir los dos bingos o DESCARGAR PDF para imprimir. El audio se reproduce por separado.</p>
 <div style="margin:16px 0"><a href="https://open.spotify.com/playlist/1HiocEKltDqtd1Zd2oAEfe" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:12px;background:#d5ffdf;padding:10px;border-radius:14px"><img style="width:104px;border-radius:5px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAewAAAHsAQAAAAA4UaPNAAADAElEQVR4nO2dQY5jIQxEy6PZ+98g9z/W3ABO4FnYgEnSGvUknY77F4sooXn6QapYhTG0GB5o/dcjNECcOHHixIkTJ06cOPGHmpmZJVOv8d4azGx+9JF5mJlZKz134ufGXcNT1WpyAAC6uPKt3Rv2Jl+eOPH/wkXEdR6S1ngN8QP+Zg577tOJE38V/vu2SwAABog2ANbFAAHuZTVLz5048Wge50UEgP2R24D/pU8nTvyL8RXnP9yc6kcesA8rPXfi58a7eMPw7R7e5WJyieyNHNuwZz6dOPHX4RHnt+jdxWZU7+If0eV62BOeTpz4t+FyQEQ8jFvbkzNqnrG0FqEeff71Lb48ceKfaSPOd4EnZ/ohALRJpG5MRt4G2jzmi9owN6XnTvyc+NiHjX1VQG1tPI2MjWdy5lZUGl967sTPiS/NT7VHZwv9Y9+lshZlCdQ88Zr4VO9WYBOqbkvhMbhh/ZWaJ14ST5pP4keqMZv6zzGfmideFt80n90LRlRHMvDROQw/NU+8IL5qia8czvam7Q6fmideGE81Zv2A5yG1zR7PTII1ZsR/Dp7yNtnVZCefT45MS89cJfGq+PDzMxup+9mo5GriF6FcwxIvja81LHZvnxetc0CYeeYqiRfGN81PSSMtaaNp2qtlnCdeGI817FqoelGlV92MZoBX3QCAmmgb69zScyd+Tjz5ed3Wqmv7Nd+EkO094zzxkvi+/appv7Wtepvw9rqn66l54iXx61xldLZ4nSF9AXlbiponXg9f56QM4zzg6EFy+ACgDW7sZ0/tuRM/NS6zHcvA+0lYObBdcbMl8N/iyxMn/pk2ag9GvYEA6ON+j3kwtkcW5+ZgbOm5Ez87vu4xcxvvyvfTr5f4CYgI4zzx4vi9e8wiAz8OvaqtArN+hM9nfp54VfyO5oHtug/4CXFtV7tUz3g6ceKvx/cz4Okw+FXhQc7es66SeGV8xPm+onj4Frc0/ZhXfMxbPkQb4zzxsrjYv8d83Pg/1IgTJ06cOHHixIkT/078L012xAerhwDcAAAAAElFTkSuQmCC" alt="QR de Spotify">Spotify · Navidad 2026 ↗</a><a href="https://open.spotify.com/playlist/3PYwdP665vTwnLhXSLN9d3" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;gap:12px;background:#d5ffdf;padding:10px;border-radius:14px"><img style="width:104px;border-radius:5px" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAewAAAHsAQAAAAA4UaPNAAAC20lEQVR4nO2dXW7jMAyEh4u+y/e/3d5AOgH7QP2QjooFGtcpNyP0wVb0QTFAM6MxrYriidb+PEMDxIkTJ06cOHHixIkTf6qpqqoT9UW1AoBWhH7gPExVa+prJ/7euMWwRXXpsS0isJuiAkXliMMunJ048fvwj3kkAEr1B9oOtVNAm2gcdsXsxInfj39sexWQolJU5umPzE6c+K/Bm6CJ/hVTMiIyBc8dsxMn/oP4yvMhpotKqTKUTFc1JniunJ048dfhTawBY7kKoKildznQe/ywC2cnTvw+vOf5k3DRJhjrVsWQOg/DXv3liRP/Tuve45Trw400lx7TqC/bMamvnfh74uGZlFaYFW9/vh/ovv0cwJgnnhNHyOoWzOPYx38PeF23A2OeeE686/llxTdbxnbTxjS8Dj0PAM1b9amvnfh74kvbLGFfegWCSZ1ZeNOVz1D4zPPEc+Kh9iA4M02s034CtB0AUBTtwPDqX/3liRP/Tpvp3R9492b9CtS1jGWeJ54Wd9qmOt9mfLQUzoj5eEekvnbi74kj5HPv22BIeifyu55XepXE8+LOn59uJOClTj91K9k1gDFPPB8+8ryuZ6ynV6WC4K/r1mDME8+JD3/eOTazzEYAq67Eo59D34Z4Vjw+hx09eNA8/q3AmfyZ54knxGNsDwHzWGDmZTzrbYhnxjd1ldsSyvPDWeZ54lnx8zOpac4EGVMBIHiYjHni+XERQZP5hpSIaO0vRlnm7x/Z4OPi2YkTvwt3C9JoSwLr3cBQUe+XtMzzxPPhu33MnJjxpQinQnrGPPGc+KbGDLOizFcmVKz8z5gnnhiPvk00bdaWld7JYb0N8f8Pb2KJXQ70BWwTX13GvT6IZ8Z3e/eVahv3AUA7FNB2yNjKUsH9Komnxjf7mPXtWJtY8K9Ot2XrRbMTJ34/vvFtTsdfldBTzxPPiYv+e8zXjf9DjThx4sSJEydOnDjxV+KfcoURbvATZtQAAAAASUVORK5CYII=" alt="QR de Spotify">Spotify · Año Nuevo 2027 ↗</a></div>
 <a href="https://pasalochevere.github.io/expediente/descargas/">Mis descargas ↗</a></article>
       <div class="drawerHead"><div><div class="eyebrow">▤ IMPRIMIBLES & DESCARGAS</div><h3>Elegí, activá y descargá tus archivos</h3></div><button class="drawerClose" type="button" onclick="closeCategories()">CERRAR ×</button></div>
@@ -433,20 +454,21 @@ document.addEventListener('DOMContentLoaded',()=>{
 <section id="accountBox" class="box hidden">
   <div class="eyebrow">CUENTA VERIFICADA</div>
   <div class="account"><div><b id="accountEmail"></b><div class="note">Tu acceso queda asociado a este correo.</div></div><button class="btn" onclick="logout()">Cerrar sesión</button></div>
-  <div style="margin-top:18px"><div class="eyebrow">PASO 2 · ACTIVAR COMPRA</div><h2>Generá tu código personal</h2><div class="sub">Ingresá el código que recibiste con tu compra. El sistema generará un código personal y habilitará el juego en esta cuenta.</div></div>
+  <div style="margin-top:18px"><div class="eyebrow">PASO 2 · ACTIVAR COMPRA</div><h2>Generá tu código personal</h2><div class="sub">Ingresá el código que recibiste con tu compra. El sistema generará un código personal y habilitará el producto en esta cuenta.</div></div>
   <div class="authrow"><input id="purchaseCode" class="codeinput" placeholder="Código de compra" autocomplete="off"><button class="btn gold" id="activateBtn" onclick="activatePurchase()">ACTIVAR Y GENERAR CÓDIGO</button></div>
   <div id="activateMsg" class="msg">La vigencia empieza solamente cuando activás.</div>
 </section>
 
 <section id="myGames" class="hidden">
-  <div class="catalog-title"><div><div class="eyebrow">MI CUENTA · HISTORIAL Y BIBLIOTECA</div><h2>Mis accesos y juegos</h2></div><span>Incluye tus activaciones anteriores vinculadas a esta misma cuenta</span></div>
+  <div class="catalog-title"><div><div class="eyebrow">MI CUENTA · HISTORIAL Y BIBLIOTECA</div><h2>Mi biblioteca</h2></div><span>Incluye tus activaciones anteriores vinculadas a esta misma cuenta</span></div>
   <div class="msg good" style="margin:0 0 14px">Tus códigos personales anteriores aparecen automáticamente acá. No necesitás volver a activarlos.</div>
+  <div id="pcTypes" role="group" aria-label="Filtrar por categoría" hidden></div>
   <div id="myGamesGrid" class="libraryGroups"></div>
 </section>
 
 <section id="paymentNotice" class="box hidden"><div class="eyebrow">ESTADO DE COMPRA</div><h3 id="paymentTitle">Mercado Pago</h3><div id="paymentText" class="sub"></div></section>
 
-<section class="box support" id="soporte"><div><div class="eyebrow">SOPORTE OFICIAL PASALOCHEVERE</div><h3>¿Necesitás ayuda?</h3><div class="sub">Soporte para activaciones, códigos, dispositivos, acceso a juegos y consultas sobre nuevos casos.</div><div class="note" style="margin-top:10px">WhatsApp: <b>11 5377-4769</b> · Correo: <b>pasalochevere@gmail.com</b></div></div><div class="support-actions"><a class="btn primary" href="https://wa.me/5491153774769?text=Hola%20PasaloChevere%2C%20necesito%20ayuda%20con%20mi%20acceso%20o%20juego." target="_blank" rel="noopener">WHATSAPP</a><a class="btn" href="mailto:pasalochevere@gmail.com?subject=Soporte%20PasaloChevere">CORREO</a></div></section>
+<section class="box support" id="soporte"><div><div class="eyebrow">SOPORTE OFICIAL PASALOCHEVERE</div><h3>¿Necesitás ayuda?</h3><div class="sub">Soporte para activaciones, códigos, dispositivos, acceso a productos y consultas sobre nuevos casos.</div><div class="note" style="margin-top:10px">WhatsApp: <b>11 5377-4769</b> · Correo: <b>pasalochevere@gmail.com</b></div></div><div class="support-actions"><a class="btn primary" href="https://wa.me/5491153774769?text=Hola%20PasaloChevere%2C%20necesito%20ayuda%20con%20mi%20acceso%20o%20juego." target="_blank" rel="noopener">WHATSAPP</a><a class="btn" href="mailto:pasalochevere@gmail.com?subject=Soporte%20PasaloChevere">CORREO</a></div></section>
 <footer class="note" style="padding:18px 0 30px">PasaloChevere · Acceso personal · Vigencia según tu acceso · Hasta 2 dispositivos.</footer>
 </div>
 <div class="pcJB123Modal" id="pcJB123PreviewModal" role="dialog" aria-modal="true" aria-labelledby="pcJB123Title" hidden onclick="if(event.target===this)closeJB123Preview()">
@@ -549,8 +571,8 @@ async function activatePurchase(){
  try{
    const d=await callAccess({action:'activate',purchase_code:code,device_id:deviceId(),device_label:deviceLabel()});
    const ready=showActivatedGames(d.master?d.licenses:d.license);
-   if(d.master)msg('activateMsg','✅ Código maestro activado. Tus juegos ya aparecen en Mis juegos.','good');
-   else msg('activateMsg','✅ Compra activada. Tu código personal es '+d.license.activation_code+'. '+(ready?'Ya podés tocar JUGAR en Mis juegos.':'Actualizando tus accesos…'),'good');
+   if(d.master)msg('activateMsg','✅ Código maestro activado. Tus productos ya aparecen en Mi biblioteca.','good');
+   else msg('activateMsg','✅ Compra activada. Tu código personal es '+d.license.activation_code+'. '+(ready?'Encontrá tu compra en Mi biblioteca.':'Actualizando tus accesos…'),'good');
    document.getElementById('purchaseCode').value='';
    await loadMyGames();
  }catch(e){msg('activateMsg',e.message,'bad')}finally{b.disabled=false}
@@ -565,13 +587,13 @@ async function reconcilePayment(){
 async function loadMyGames(){
  const request=++pcLibraryRequest;
  try{
-   const d=await callAccess({action:'me'});
+   const [d]=await Promise.all([callAccess({action:'me'}),pcLibrary.load(sb)]);
    if(request!==pcLibraryRequest)return false;
    pcLibraryRows=mergeMyGamesWithNewActivations(d.licenses||[]);
    renderLibraryWithOnline(pcLibraryRows);
    return true;
  }catch(e){
-   console.warn('No se pudo actualizar Mis juegos',e);
+   console.warn('No se pudo actualizar Mi biblioteca',e);
    if(pcPendingActivations.length){
      pcLibraryRows=mergeMyGamesWithNewActivations(pcLibraryRows);
      renderLibraryWithOnline(pcLibraryRows);
@@ -608,7 +630,7 @@ function renderMPHistory(lic){
    const code=escapeHtml(old.activation_code||'Se genera al activar');
    const state=isMPActive(old)?'ACTIVO':old.can_activate?'PENDIENTE DE ACTIVAR':old.status==='revoked'?'ANULADO':'VENCIDO';
    let action='';
-   if(isMPActive(old)&&old.activation_code) action='<button class="copy" type="button" onclick="openGame('+q+escapeHtml(old.activation_code)+q+','+q+escapeHtml(gameHref(old))+q+')">JUGAR</button>';
+   if(isMPActive(old)&&old.activation_code) action='<button class="copy" type="button" onclick="openGame('+q+escapeHtml(old.activation_code)+q+','+q+escapeHtml(gameHref(old))+q+')">'+escapeHtml(pcLibrary.info(old.product_code).action)+'</button>';
    else if(old.can_activate) action='<button class="copy" type="button" onclick="activateOwned('+q+escapeHtml(old.product_code)+q+')">ACTIVAR</button>';
    html+='<div class="mpAccessHistoryRow"><span><b>'+escapeHtml(old.product_code==='MP-001'?'Modo Previa':'Torre Borracha · acceso anterior')+'</b><small>'+state+' · Código: '+code+'</small></span>'+action+'</div>';
  }
@@ -632,7 +654,7 @@ async function playOnline(button,mvCode){
  box.id='onlineGame';
  box.setAttribute('aria-label','Juego online');
  box.style.cssText='box-sizing:border-box;position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;border:0;padding:0;margin:0;background:#100e1e;color:white;display:flex;flex-direction:column;z-index:2147483647';
- box.innerHTML='<div style="display:flex;align-items:center;gap:14px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#100e1e"><button type="button" style="cursor:pointer;border:1px solid #fff6;border-radius:24px;padding:10px 16px;color:white;background:#29263b;font-weight:700">‹ Mis juegos</button><span role="status" style="font:600 13px system-ui">Validando acceso…</span></div>';
+ box.innerHTML='<div style="display:flex;align-items:center;gap:14px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:#100e1e"><button type="button" style="cursor:pointer;border:1px solid #fff6;border-radius:24px;padding:10px 16px;color:white;background:#29263b;font-weight:700">‹ Mi biblioteca</button><span role="status" style="font:600 13px system-ui">Validando acceso…</span></div>';
  const status=box.querySelector('span'),exit=box.querySelector('button'),old=document.body.style.overflow;
  document.body.append(box); document.body.style.overflow='hidden';
  if(box.showModal)box.showModal();else box.setAttribute('open','');
@@ -658,7 +680,7 @@ async function playOnline(button,mvCode){
  async function validate(first){
   if(busy||closed||blocked)return;
   busy=true;clearTimeout(timer);
-  deadline=setTimeout(()=>stop('No se pudo validar el acceso. Volvé a Mis juegos.'),20000);
+  deadline=setTimeout(()=>stop('No se pudo validar el acceso. Volvé a Mi biblioteca.'),20000);
   try{
    const id=deviceId();
    if(first)await callAccess({action:'register_device',activation_code:code,device_id:id,device_label:deviceLabel()});
@@ -694,16 +716,6 @@ async function playOnline(button,mvCode){
  window.addEventListener('pagehide',end);document.addEventListener('visibilitychange',visibility);
  await validate(true);
 }
-// Legacy smart cards rewrite "JUGAR" to "ABRIR" when they move the action.
-new MutationObserver(records=>{
- for(const b of document.querySelectorAll('#myGamesGrid button[data-online="PC-MV27-PACK"]')){
-  if(b.textContent.trim()==='ABRIR ONLINE')b.textContent='JUGAR ONLINE';
- }
- for(const r of records){
-  if(r.target.matches?.('button[data-online]')&&r.target.textContent==='ABRIR AHORA')r.target.textContent='JUGAR AHORA';
- }
-}).observe(document.getElementById('myGamesGrid'),{childList:true,subtree:true});
-
 function gameHref(l){
  if(isMPProduct(l.product_code))return '../jenga-borracho/?access='+encodeURIComponent(l.activation_code||'')+'&v=mp04';
  if(!l.game_url)return '#';
@@ -731,24 +743,15 @@ function licenseCategory(l){
  if(code.includes('VINC')||name.includes('VÍNCORES')||name.includes('VINCORES')||code.startsWith('TAROT-')||name.includes('MESA TAROT'))return {key:'wellbeing',label:'✦ BIENESTAR & VÍNCULOS'};
  return {key:'other',label:'OTROS ACCESOS'};
 }
-// The legacy creative library replaces window.renderLicenses at runtime.
-const onlineRenderer=renderLicenses;
-function renderLibraryWithOnline(list){
- const online=list.filter(l=>['PC-BMF27-PACK','PC-MV27-PACK'].includes(l.product_code));
- if(!online.length||window.renderLicenses===onlineRenderer)return renderLicenses(list);
- renderLicenses(list.filter(l=>!online.includes(l)));
- const slot=document.createElement('div');
- onlineRenderer(online,slot);
- document.getElementById('myGamesGrid').prepend(...slot.children);
-}
+function renderLibraryWithOnline(list){renderLicenses(list)}
 function renderLicenses(list,target){
  list=collapseMPLicenses((list||[]).filter(l=>l.product_code!=='TOWER-JAM'));
  const sec=document.getElementById('myGames'),g=target||document.getElementById('myGamesGrid');
  if(!list.length){sec.classList.add('hidden');g.innerHTML='';return}
  sec.classList.remove('hidden');
  const groups={};
- list.forEach(l=>{const c=licenseCategory(l);(groups[c.key]||(groups[c.key]={label:c.label,items:[]})).items.push(l)});
- const order=['adult','family','mystery','wellbeing','printables','mv27','other'];
+ list.forEach(l=>{const c=pcLibrary.info(l.product_code);(groups[c.key]||(groups[c.key]={label:c.label,items:[]})).items.push(l)});
+ const order=Object.keys(pcLibrary.types);
  g.innerHTML=order.filter(k=>groups[k]).map(k=>{
    const group=groups[k];
    const cards=group.items.map(l=>{
@@ -756,7 +759,7 @@ function renderLicenses(list,target){
      const pending=!!l.can_activate;
      const hours=Number(l.duration_hours||8760);const duration=hours===8760?'12 MESES':hours===24?'1 DÍA':hours%24===0?`${hours/24} DÍAS`:`${hours} HORAS`;const date=l.expires_at?new Date(l.expires_at).toLocaleDateString('es-AR'):'Empieza al activar';
      const quimeraPaused=l.product_code==='QMR-001';
-     const isPrintable=licenseCategory(l).key==='printables';
+     const isPrintable=licenseCategory(l).key==='printables'||['MON-REC-20','MON-MEGA-20','MON-SQ-20'].includes(l.product_code);
      const badge=quimeraPaused?'● EN REDISEÑO':active?'● ACTIVO':pending?'● PENDIENTE DE ACTIVAR':l.status==='revoked'?'● ANULADO':'● VENCIDO';
      const badgeClass=!quimeraPaused&&(active||pending)?'live':'';
      const code=l.activation_code||'Se genera al activar';
@@ -778,10 +781,15 @@ function renderLicenses(list,target){
        const rouletteButton='<a class="btn gold" href="#" onclick="openGame('+q+escapeHtml(l.activation_code||'')+q+','+q+'../torre/ruleta/'+q+');return false">RULETA SIN ESCAPE</a>';
        action=action.replace('<button class="btn" onclick="copyCode',rouletteButton+'<button class="btn" onclick="copyCode');
      }
-     return '<article class="card" data-cat="'+k+'" data-vr800="'+(isVr800?'true':'false')+'"><span class="status '+badgeClass+'">'+badge+'</span><h3>'+escapeHtml(l.product_code==='TORRE-MEGA'?'MEGA PACK VERDAD O RETO +800':isMPProduct(l.product_code)?'MODO PREVIA · Torre + 2 Ruletas':l.product_name)+'</h3><div class="accent">Código de acceso: <code>'+escapeHtml(code)+'</code></div><p>Vigencia: <b>'+duration+'</b><br>Vence: <b>'+date+'</b><br>Dispositivos registrados: <b>'+l.devices_used+' de '+l.device_limit+'</b>'+deviceManage+'</p>'+renderMPHistory(l)+'<div class="actions">'+action+'</div></article>';
+     if(active&&!pending&&!quimeraPaused){
+       const label=escapeHtml(pcLibrary.info(l.product_code).action);
+       action=action.replace(/(<(?:a|button) [^>]*class="btn primary"[^>]*>)[^<]*/,(_,open)=>open+label);
+     }
+     return '<article class="card" data-download="'+isPrintable+'" data-product-code="'+escapeHtml(l.product_code)+'" data-cat="'+licenseCategory(l).key+'" data-vr800="'+(isVr800?'true':'false')+'"><span class="status '+badgeClass+'">'+badge+'</span><h3>'+escapeHtml(l.product_code==='TORRE-MEGA'?'MEGA PACK VERDAD O RETO +800':isMPProduct(l.product_code)?'MODO PREVIA · Torre + 2 Ruletas':l.product_name)+'</h3><div class="accent">Código de acceso: <code>'+escapeHtml(code)+'</code></div><p>Vigencia: <b>'+duration+'</b><br>Vence: <b>'+date+'</b><br>Dispositivos registrados: <b>'+l.devices_used+' de '+l.device_limit+'</b>'+deviceManage+'</p>'+renderMPHistory(l)+'<div class="actions">'+action+'</div></article>';
    }).join('');
-   return '<section class="libraryGroup"><div class="libraryGroupTitle"><b>'+group.label+'</b><span></span></div><div class="grid">'+cards+'</div></section>';
+   return '<section class="libraryGroup" data-type="'+k+'"><div class="libraryGroupTitle"><b>'+group.label+'</b><span></span></div><div class="grid">'+cards+'</div></section>';
  }).join('');
+ pcLibrary.filters(g);
 }
 function deviceDate(v){if(!v)return 'Sin registro';try{return new Date(v).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}catch{return String(v)}}
 let openDeviceAccess='';
@@ -823,7 +831,7 @@ async function activateOwned(productCode){
  try{
    const d=await callAccess({action:'activate_owned',product_code:productCode,device_id:deviceId(),device_label:deviceLabel()});
    showActivatedGames(d.license);
-   msg('activateMsg','✅ Acceso activado. Ya podés jugar desde Mis juegos.','good');
+   msg('activateMsg','✅ Acceso activado. Entrá desde Mi biblioteca.','good');
    await loadMyGames();
  }catch(e){alert(e.message||'No pude activar esta compra.')}
 }
@@ -892,8 +900,8 @@ function renderPaymentReturn(){
  const p=new URLSearchParams(location.search).get('payment');if(!p)return;
  const box=document.getElementById('paymentNotice'),title=document.getElementById('paymentTitle'),txt=document.getElementById('paymentText');
  box.classList.remove('hidden');
- if(p==='success'){title.textContent='✅ Pago recibido';txt.textContent='Estamos confirmando el pago con Mercado Pago. En unos segundos tu compra aparecerá en “Mis juegos” lista para activar.';setTimeout(loadMyGames,2500);setTimeout(loadMyGames,7000)}
- else if(p==='pending'){title.textContent='⏳ Pago pendiente';txt.textContent='Mercado Pago todavía está procesando el pago. Tu juego aparecerá cuando quede aprobado.'}
+ if(p==='success'){title.textContent='✅ Pago recibido';txt.textContent='Estamos confirmando el pago con Mercado Pago. En unos segundos tu compra aparecerá en “Mi biblioteca” lista para activar.';setTimeout(loadMyGames,2500);setTimeout(loadMyGames,7000)}
+ else if(p==='pending'){title.textContent='⏳ Pago pendiente';txt.textContent='Mercado Pago todavía está procesando el pago. Tu compra aparecerá cuando se apruebe el pago.'}
  else{title.textContent='Pago no completado';txt.textContent='No se realizó el cobro. Podés intentarlo nuevamente o escribirnos por WhatsApp.'}
 }
 async function renderSession(){
@@ -906,7 +914,7 @@ async function renderSession(){
    const rec=await reconcilePayment();
    if(rec?.status==='approved'){
      const box=document.getElementById('paymentNotice'),title=document.getElementById('paymentTitle'),txt=document.getElementById('paymentText');
-     if(box&&title&&txt){box.classList.remove('hidden');title.textContent='✅ Pago confirmado';txt.textContent='Mercado Pago aprobó la compra. Tu nuevo acceso ya está disponible en Mis juegos para activar.'}
+     if(box&&title&&txt){box.classList.remove('hidden');title.textContent='✅ Pago confirmado';txt.textContent='Mercado Pago aprobó la compra. Tu nuevo acceso ya está disponible en Mi biblioteca para activar.'}
    }
    await loadMyGames();
  }
@@ -966,7 +974,7 @@ function closeCategories(){
 
 sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')closeOnline();setTimeout(renderSession,0)});
 setTimeout(renderSession,100);setTimeout(loadCatalog,120);setTimeout(renderPaymentReturn,160);
-</script><script src="c002-rc.js?v=20261020-di-v21k"></script><script>
+</script><script src="c002-rc.js?v=lib1"></script><script>
 /* MASK-NAV-20: el estado lo determina el catálogo privado, nunca este HTML. */
 (function(){
  const state=document.getElementById("navidad-mask-state"),note=document.getElementById("navidad-mask-note"),actions=document.getElementById("navidad-mask-actions");

@@ -4,8 +4,8 @@
 
   const META={
     home:{long:'Inicio',short:'Inicio',title:'Inicio'},
-    library:{long:'Mis juegos',short:'Mis juegos',title:'Mis juegos'},
-    explore:{long:'Explorar',short:'Explorar',title:'Explorar juegos'},
+    library:{long:'Mi biblioteca',short:'Mi biblioteca',title:'Mi biblioteca'},
+    explore:{long:'Explorar',short:'Explorar',title:'Explorar catálogo'},
     account:{long:'Mi cuenta',short:'Cuenta',title:'Mi cuenta'}
   };
   const PATHS={
@@ -42,7 +42,7 @@
     const brand=document.querySelector('.pcV4NavBrand');if(!brand)return;
     if(brand.dataset.pcV54Brand==='1')return;
     brand.dataset.pcV54Brand='1';
-    brand.innerHTML='<span class="pcV4NavBrandDot"></span><span>PasaloChevere · Juegos</span>';
+    brand.innerHTML='<span class="pcV4NavBrandDot"></span><span>PasaloChevere · Portal</span>';
   }
 
   function syncActive(){

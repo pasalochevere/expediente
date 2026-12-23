@@ -28,6 +28,8 @@
     const accent=norm(card.querySelector('.accent')?.textContent);
     const cat=card.dataset.cat||'generic';
 
+    if(card.dataset.download==='true')return {key:'generic',kicker:'MI BIBLIOTECA',name:pcLibrary.info(card.dataset.productCode).label,icon:'box',a:'#54391f',b:'#121114'};
+    if(card.dataset.productCode==='RUNAS-24')return {key:'wellbeing',kicker:'GUÍA INTERACTIVA',name:'Escuela de Runas',icon:'cards',a:'#553d2a',b:'#18100d'};
     if(title.includes('DOBLE INTENCION'))return {key:'doble',kicker:'PAREJA · TRILOGÍA',name:'Doble Intención',icon:'heart',a:'#4a2034',b:'#160f16'};
     if(title.includes('TORRE DE AMERICA'))return {key:'america',kicker:'FÚTBOL · TRIVIA',name:'Torre de América',icon:'trophy',a:'#1d4660',b:'#111a22',image:'../torre-america/assets/cinema-hd/hero.webp'};
     if(title.includes('CHEVERE KIDS')&&title.includes('MATEMATICA'))return {key:'math',kicker:'KIDS · APRENDIZAJE',name:'Matemática 7–9',icon:'math',a:'#12526a',b:'#101a22'};
@@ -136,7 +138,7 @@
     if(!cards.length)return;
     let summary=myGames.querySelector('.pcV4LibrarySummary');
     const active=cards.filter(c=>norm(c.querySelector('.status')?.textContent).includes('ACTIVO')).length;
-    const categories=new Set(cards.map(c=>c.dataset.cat).filter(Boolean)).size;
+    const categories=new Set(cards.map(c=>c.closest(".libraryGroup")?.dataset.type).filter(Boolean)).size;
     const total=cards.length;
     if(!summary){
       summary=document.createElement('div');
@@ -144,7 +146,7 @@
       const title=myGames.querySelector('.catalog-title');
       if(title)title.insertAdjacentElement('afterend',summary);else myGames.insertBefore(summary,myGames.firstChild);
     }
-    const html='<div class="pcV4SummaryMain"><div class="pcV4SummaryText"><small>TU BIBLIOTECA PERSONAL</small><strong>'+total+' '+(total===1?'experiencia':'experiencias')+' en un solo lugar</strong><span>Abrí tus juegos, revisá vigencia, códigos y dispositivos sin salir del portal.</span></div><div class="pcV4SummaryOrb">'+total+'</div></div><div class="pcV4SummaryStats"><div class="pcV4SummaryStat"><b>'+active+'</b><span>accesos activos ahora</span></div><div class="pcV4SummaryStat"><b>'+categories+'</b><span>familias en tu biblioteca</span></div></div>';
+    const html='<div class="pcV4SummaryMain"><div class="pcV4SummaryText"><small>TU BIBLIOTECA PERSONAL</small><strong>'+total+' '+(total===1?'experiencia':'experiencias')+' en un solo lugar</strong><span>Abrí tus productos, revisá vigencia, códigos y dispositivos sin salir del portal.</span></div><div class="pcV4SummaryOrb">'+total+'</div></div><div class="pcV4SummaryStats"><div class="pcV4SummaryStat"><b>'+active+'</b><span>accesos activos ahora</span></div><div class="pcV4SummaryStat"><b>'+categories+'</b><span>categorías en tu biblioteca</span></div></div>';
     if(summary.innerHTML!==html)summary.innerHTML=html;
   }
 

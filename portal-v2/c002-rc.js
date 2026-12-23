@@ -54,7 +54,7 @@ html.${CLASS} body::after{content:'';visibility:visible!important;position:fixed
     if(!document.getElementById('pc-v5-bootstrap-v56-js')){
       const js=document.createElement('script');
       js.id='pc-v5-bootstrap-v56-js';
-      js.src='portal-v5-bootstrap-v56.js?v=20261021-quimera-comingsoon-1';
+      js.src='portal-v5-bootstrap-v56.js?v=lib1';
       js.defer=true;
       document.head.appendChild(js);
       return;
@@ -70,7 +70,7 @@ html.${CLASS} body::after{content:'';visibility:visible!important;position:fixed
     }
     const js=document.createElement('script');
     js.id='pc-quick-access-v41e3-js';
-    js.src='portal-quick-access-v41e3.js?v=20260922-3';
+    js.src='portal-quick-access-v41e3.js?v=lib1';
     js.defer=true;
     js.addEventListener('load',ensureV56,{once:true});
     document.head.appendChild(js);
@@ -155,7 +155,7 @@ html.${CLASS} body::after{content:'';visibility:visible!important;position:fixed
 
   const stable=document.createElement('script');
   stable.id='pc-portal-stable-before-v21b';
-  stable.src='backups/c002-rc.before-preview-real-v21b-20260922.js?v=20260929-closure61';
+  stable.src='backups/c002-rc.before-preview-real-v21b-20260922.js?v=lib1';
   stable.onload=()=>{
     stableReady=true;
     ensureContinueShelf();

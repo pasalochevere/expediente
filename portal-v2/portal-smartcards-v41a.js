@@ -31,12 +31,6 @@
       candidates[0];
   };
 
-  const polishPrimaryLabel=(el)=>{
-    if(!el)return;
-    const t=norm(el.textContent);
-    if(t==='JUGAR')el.textContent='ABRIR';
-    else if(t.startsWith('JUGAR '))el.textContent=el.textContent.replace(/JUGAR/i,'ABRIR');
-  };
 
   function toggleDetails(card,force){
     if(!card)return;
@@ -89,6 +83,7 @@
     kicker.className='pcSmartKicker';
     kicker.textContent=categoryLabel(card);
     head.appendChild(kicker);
+    if(card.dataset.productCode)kicker.textContent=pcLibrary.info(card.dataset.productCode).label.toUpperCase();
     head.appendChild(title);
 
     const hint=document.createElement('div');
@@ -102,7 +97,7 @@
     main.className='pcSmartMainActions';
     const primary=preferredPrimary(actions);
     if(primary){
-      polishPrimaryLabel(primary);
+      // La acción principal ya viene rotulada según el producto.
       main.appendChild(primary);
     }
 

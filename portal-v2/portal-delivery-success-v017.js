@@ -12,7 +12,7 @@
   const COPY={
     es:{
       eyebrow:'ACTIVACIÓN COMPLETA',title:'TU EXPEDIENTE ESTÁ LISTO',brand:'EXPEDIENTES',caseTitle:'CASO 001 · LA ÚLTIMA REUNIÓN',
-      lead:'Tu compra quedó asociada a tu correo. Desde ahora podés entrar al expediente o volver cuando quieras desde Mis juegos.',
+      lead:'Tu compra quedó asociada a tu correo. Desde ahora podés entrar al expediente o volver cuando quieras desde Mi biblioteca.',
       status:'ESTADO',active:'ACTIVO',validity:'VIGENCIA',devices:'DISPOSITIVOS',expires:'VENCE',personal:'CÓDIGO PERSONAL',
       enter:'ENTRAR AL EXPEDIENTE',library:'VER MI BIBLIOTECA',copy:'COPIAR CÓDIGO',copied:'CÓDIGO COPIADO',
       checking:'Verificando tu licencia…',deviceChecking:'Verificando este dispositivo…',safe:'El acceso continúa protegido por tu licencia y el límite de dispositivos.',
@@ -20,7 +20,7 @@
     },
     en:{
       eyebrow:'ACTIVATION COMPLETE',title:'YOUR CASE FILE IS READY',brand:'EXPEDIENTES',caseTitle:'CASE 001 · THE LAST MEETING',
-      lead:'Your purchase is now linked to your email. You can open the case now or come back later from My games.',
+      lead:'Your purchase is now linked to your email. You can open the case now or come back later from My library.',
       status:'STATUS',active:'ACTIVE',validity:'VALIDITY',devices:'DEVICES',expires:'EXPIRES',personal:'PERSONAL ACCESS CODE',
       enter:'OPEN THE CASE FILE',library:'VIEW MY LIBRARY',copy:'COPY CODE',copied:'CODE COPIED',
       checking:'Checking your license…',deviceChecking:'Checking this device…',safe:'Access remains protected by your license and device limit.',

@@ -74,7 +74,7 @@
   function labelActions(card,map){
     const primary=card.querySelector('.pcSmartMainActions .btn.primary,.pcSmartMainActions a.btn:first-child,.pcSmartMainActions button.btn:first-child');
     if(primary){
-      const action=norm(primary.textContent).includes('ACTIVAR')?'Activar':norm(primary.textContent).includes('RENOVAR')?'Renovar':'Abrir';
+      const action=primary.textContent.trim();
       primary.setAttribute('aria-label',action+' '+map.title);
       primary.title=action+' '+map.title;
     }
@@ -89,6 +89,7 @@
     if(!head||!title)return;
 
     const original=technicalTitle(card);
+    if(card.dataset.download==='true')return;
     const map=resolveProduct(card);
     if(!map)return;
 

@@ -33,9 +33,9 @@
           <div class="pcV50Loader"><div><div class="pcV50Spinner"></div><div class="pcV50Eyebrow">PASALOCHEVERE</div><p class="pcV50Lead" id="pcV50LoadingText">Preparando tu acceso…</p><button class="pcV50Button" id="pcV50RetryBtn" type="button" style="display:none;margin-top:14px">REINTENTAR</button></div></div>
         </div>
         <div class="pcV50Step" data-step="email">
-          <div class="pcV50Eyebrow" id="pcV50EmailEyebrow">MIS JUEGOS</div>
+          <div class="pcV50Eyebrow" id="pcV50EmailEyebrow">MI BIBLIOTECA</div>
           <h1 id="pcV50EmailTitle">Entrá a tu biblioteca.</h1>
-          <p class="pcV50Lead" id="pcV50EmailLead">Validá tu correo para entrar a tus juegos y experiencias PasaloChevere.</p>
+          <p class="pcV50Lead" id="pcV50EmailLead">Validá tu correo para entrar a tu biblioteca de PasaloChevere.</p>
           <div class="pcV50Form"><input class="pcV50Input" id="pcV50Email" type="email" autocomplete="email" placeholder="tu@email.com"><button class="pcV50Button" id="pcV50EmailBtn" type="button">ENVIAR ENLACE DE ACCESO</button></div>
           <div class="pcV50Message" id="pcV50EmailMsg">No necesitás crear una contraseña.</div>
           <div class="pcV50Micro" id="pcV50EmailMicro">Tu biblioteca queda asociada a este correo.</div>
@@ -120,9 +120,9 @@
       if(btn)btn.textContent='ENVIAR ENLACE DE ACCESO';
       if(micro)micro.textContent='No necesitás crear una contraseña.';
     }else{
-      if(eyebrow)eyebrow.textContent='MIS JUEGOS';
+      if(eyebrow)eyebrow.textContent='MI BIBLIOTECA';
       if(title)title.textContent='Entrá a tu biblioteca.';
-      if(lead)lead.textContent='Validá tu correo para ver tus juegos y continuar donde los dejaste.';
+      if(lead)lead.textContent='Validá tu correo para acceder a tus productos.';
       if(btn)btn.textContent='ENVIAR ENLACE DE ACCESO';
       if(micro)micro.textContent='Tu biblioteca queda asociada a este correo.';
     }
@@ -328,7 +328,7 @@
       if(legacyMsg?.classList.contains('bad')){setMsg('pcV50CodeMsg',legacyMsg.textContent||'No se pudo activar el código.','bad');btn.disabled=false;return}
       let licenses=[];
       for(let i=0;i<12;i++){await new Promise(r=>setTimeout(r,i?350:120));const got=await getLicenses();if(Array.isArray(got)){licenses=got;if(got.length)break}}
-      if(licenses.length){clearPending();setMsg('pcV50CodeMsg','✅ Acceso activado. Abriendo Mis juegos…','good');input.value='';setTimeout(()=>{hideGate();setViewWhenReady('library')},450)}
+      if(licenses.length){clearPending();setMsg('pcV50CodeMsg','✅ Acceso activado. Abriendo Mi biblioteca…','good');input.value='';setTimeout(()=>{hideGate();setViewWhenReady('library')},450)}
       else{setMsg('pcV50CodeMsg',legacyMsg?.textContent||'El código fue procesado. Si no aparece tu acceso, probá nuevamente.','bad');btn.disabled=false}
     }catch(e){setMsg('pcV50CodeMsg',e?.message||'No se pudo activar el acceso.','bad');btn.disabled=false}
   }

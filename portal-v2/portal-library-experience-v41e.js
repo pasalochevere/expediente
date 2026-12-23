@@ -115,11 +115,6 @@
     if(activeFilter==='active')return card.classList.contains('smartStateActive');
     if(activeFilter==='pending')return card.classList.contains('smartStatePending');
     if(activeFilter==='fresh')return !!card.dataset.pcFresh;
-    if(activeFilter==='adult')return card.dataset.cat==='adult';
-    if(activeFilter==='family')return card.dataset.cat==='family';
-    if(activeFilter==='mystery')return card.dataset.cat==='mystery';
-    if(activeFilter==='wellbeing')return card.dataset.cat==='wellbeing';
-    if(activeFilter==='creative')return card.dataset.cat==='creative';
     return true;
   }
 
@@ -128,7 +123,7 @@
     if(!grid)return;
     let visible=0;
     grid.querySelectorAll('.pcSmartCard').forEach(card=>{
-      const show=matchesFilter(card);
+      const show=!card.closest('.libraryGroup')?.hidden&&matchesFilter(card);
       card.classList.toggle('pcFilterHidden',!show);
       if(show)visible++;
     });
@@ -154,19 +149,12 @@
       <button class="pcFilterChip" type="button" data-filter="active">Activos</button>
       <button class="pcFilterChip" type="button" data-filter="pending">Por activar</button>
       <button class="pcFilterChip" type="button" data-filter="fresh">Nuevos / actualizados</button>
-      <button class="pcFilterChip" type="button" data-filter="mystery">Misterio</button>
-      <button class="pcFilterChip" type="button" data-filter="family">Kids</button>
-      <button class="pcFilterChip" type="button" data-filter="adult">Pareja</button>
-      <button class="pcFilterChip" type="button" data-filter="wellbeing">Bienestar</button>
-      <button class="pcFilterChip" type="button" data-filter="creative">Creativos</button>
     </div><label class="pcLibrarySearch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" autocomplete="off" placeholder="Buscar en mi biblioteca" aria-label="Buscar en mi biblioteca"></label>`;
     const empty=document.createElement('div');
     empty.className='pcFilterEmpty';
     empty.textContent='No encontramos accesos con este filtro. Probá otra categoría o borrá la búsqueda.';
 
-    const summary=myGames.querySelector('.pcV4LibrarySummary');
-    if(summary)summary.insertAdjacentElement('afterend',tools);
-    else grid.insertAdjacentElement('beforebegin',tools);
+    document.getElementById('pcTypes').insertAdjacentElement('afterend',tools);
     tools.insertAdjacentElement('afterend',empty);
 
     tools.querySelectorAll('.pcFilterChip').forEach(btn=>btn.addEventListener('click',()=>{activeFilter=btn.dataset.filter||'all';applyFilters()}));
@@ -253,7 +241,7 @@
     const sig=items.map(x=>x.code+':'+x.at).join('|');
     if(section.dataset.sig===sig)return;
     section.dataset.sig=sig;
-    section.innerHTML='<div class="pcContinueHead"><div><small>ACCESO RÁPIDO</small><h3>Seguí jugando</h3></div><span>Tus experiencias abiertas recientemente</span></div><div class="pcContinueRail"></div>';
+    section.innerHTML='<div class="pcContinueHead"><div><small>ACCESO RÁPIDO</small><h3>Retomá donde dejaste</h3></div><span>Tus experiencias abiertas recientemente</span></div><div class="pcContinueRail"></div>';
     const rail=section.querySelector('.pcContinueRail');
     items.forEach(item=>{
       const card=byCode.get(item.code);if(!card)return;
@@ -279,7 +267,7 @@
       const primary=e.target.closest?.('#myGamesGrid .pcSmartMainActions>.btn:first-child');
       if(!primary)return;
       const card=primary.closest('.pcSmartCard');if(!card)return;
-      if(card.classList.contains('smartStateActive')&&/(ABRIR|JUGAR|CONTINUAR)/.test(norm(primary.textContent))){recordRecent(card);setTimeout(renderContinue,80)}
+      if(card.classList.contains('smartStateActive')&&primary.matches('a.primary,button.primary')){recordRecent(card);setTimeout(renderContinue,80)}
       else acknowledgeCard(card);
     },true);
     document.addEventListener('click',e=>{
