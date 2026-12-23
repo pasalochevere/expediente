@@ -696,6 +696,9 @@ async function playOnline(button,mvCode){
 }
 // Legacy smart cards rewrite "JUGAR" to "ABRIR" when they move the action.
 new MutationObserver(records=>{
+ for(const b of document.querySelectorAll('#myGamesGrid button[data-online="PC-MV27-PACK"]')){
+  if(b.textContent.trim()==='ABRIR ONLINE')b.textContent='JUGAR ONLINE';
+ }
  for(const r of records){
   if(r.target.matches?.('button[data-online]')&&r.target.textContent==='ABRIR AHORA')r.target.textContent='JUGAR AHORA';
  }
