@@ -520,7 +520,8 @@ function startMagicCooldown(seconds=60){
  clearInterval(magicCooldown);magicCooldown=setInterval(()=>{left-=1;paint();if(left<=0){clearInterval(magicCooldown);magicCooldown=null;b.disabled=false}},1000);
 }
 async function sendMagicLink(){
- const email=document.getElementById('email').value.trim().toLowerCase();if(!email){msg('authMsg','Ingresá tu correo.','bad');return}
+ const email=document.getElementById('email').value.trim().toLowerCase();if(!email){msg('authMsg','Ingresá tu correo electrónico.','bad');return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){msg('authMsg',/^ML-/i.test(email)?'Ingresaste un código de compra. Primero ingresá tu correo electrónico.':'Ingresá un correo electrónico válido, por ejemplo nombre@ejemplo.com.','bad');return}
  const b=document.getElementById('sendBtn');b.disabled=true;msg('authMsg','Procesando solicitud de acceso…');
  try{
    const redirect=ACCESS_REDIRECT;
@@ -531,7 +532,7 @@ async function sendMagicLink(){
  }catch(e){
    b.disabled=false;b.textContent='ENVIAR ENLACE';
    const text=String(e?.message||e||'No se pudo procesar el enlace.');
-   msg('authMsg',text,'bad');
+   msg('authMsg',/invalid format|invalid email|unable to validate email/i.test(text)?'Ingresá un correo electrónico válido, no tu código de compra.':text,'bad');
  }
 }
 async function callAccess(body){const {data,error}=await sb.functions.invoke('pasalochevere-access',{body});if(error){let t=error.message;try{t=(await error.context?.json())?.error||t}catch{}throw new Error(t)}if(!data?.ok)throw new Error(data?.error||'No se pudo completar la operación.');return data}
