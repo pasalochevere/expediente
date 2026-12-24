@@ -87,7 +87,7 @@
     try{
       await ensureScript('pc-delivery-freeze-v018-js','portal-delivery-freeze-v018.js?v='+VERSION);
       await ensureScript('pc-delivery-context-v601-js','portal-delivery-context-v601.js?v='+VERSION);
-      await ensureScript('pc-access-gate-v50-js','portal-access-gate-v50.js?v='+VERSION);
+      await ensureScript('pc-access-gate-v50-js','portal-access-gate-v50.js?v='+VERSION+'-emailfix1');
       await ensureScript('pc-delivery-auth-v014-js','portal-delivery-auth-v014.js?v='+VERSION);
       await ensureScript('pc-clean-home-v51-js','portal-clean-home-v51.js?v='+VERSION);
       await ensureScript('pc-activation-fix-v561-js','portal-activation-fix-v561.js?v='+VERSION);
