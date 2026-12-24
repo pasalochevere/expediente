@@ -36,13 +36,13 @@
           <div class="pcV50Eyebrow" id="pcV50EmailEyebrow">MI BIBLIOTECA</div>
           <h1 id="pcV50EmailTitle">Entrá a tu biblioteca.</h1>
           <p class="pcV50Lead" id="pcV50EmailLead">Validá tu correo para entrar a tu biblioteca de PasaloChevere.</p>
-          <div class="pcV50Form"><input class="pcV50Input" id="pcV50Email" type="email" autocomplete="email" placeholder="tu@email.com"><button class="pcV50Button" id="pcV50EmailBtn" type="button">ENVIAR ENLACE DE ACCESO</button></div>
+          <label for="pcV50Email" style="display:block;margin:0 0 6px;font-weight:600">Correo electrónico</label><div class="pcV50Form"><input class="pcV50Input" id="pcV50Email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" required aria-describedby="pcV50EmailMsg" placeholder="nombre@ejemplo.com"><button class="pcV50Button" id="pcV50EmailBtn" type="button">ENVIAR ENLACE DE ACCESO</button></div>
           <div class="pcV50Message" id="pcV50EmailMsg">No necesitás crear una contraseña.</div>
           <div class="pcV50Micro" id="pcV50EmailMicro">Tu biblioteca queda asociada a este correo.</div>
           <div class="pcV50Footer"><button type="button" id="pcV50ContinueBrowsing">Seguir explorando</button></div>
         </div>
         <div class="pcV50Step" data-step="code">
-          <div class="pcV50Eyebrow">CORREO VALIDADO</div>
+          <div class="pcV50Eyebrow">PASO 2 DE 2 · CORREO VALIDADO</div>
           <h2>Activá tu compra.</h2>
           <p class="pcV50Lead">Ingresá el código recibido con tu compra, producto físico o invitación.</p>
           <div class="pcV50Verified"><i></i><span id="pcV50VerifiedEmail"></span></div>
@@ -108,9 +108,9 @@
       if(btn)btn.textContent='ENVIAR ENLACE Y CONTINUAR';
       if(micro)micro.textContent=productCode?'Producto seleccionado: '+productCode+'. No necesitás crear una contraseña.':'No necesitás crear una contraseña.';
     }else if(context==='activate'){
-      if(eyebrow)eyebrow.textContent='ACTIVAR COMPRA';
+      if(eyebrow)eyebrow.textContent='ACTIVAR COMPRA · PASO 1 DE 2';
       if(title)title.textContent='Primero validemos tu correo.';
-      if(lead)lead.textContent='Después vas a ingresar el código que recibiste con tu compra, producto físico o invitación.';
+      if(lead)lead.textContent='Ingresá tu correo electrónico. Te enviaremos un enlace para verificarlo. En el paso 2 ingresarás tu código de compra o invitación.';
       if(btn)btn.textContent='ENVIAR ENLACE Y CONTINUAR';
       if(micro)micro.textContent='El acceso quedará asociado a este correo.';
     }else if(context==='account'){
@@ -301,7 +301,13 @@
 
   async function sendEmail(){
     const input=document.getElementById('pcV50Email'),btn=document.getElementById('pcV50EmailBtn');
-    const value=String(input?.value||'').trim().toLowerCase();if(!value){setMsg('pcV50EmailMsg','Ingresá tu correo.','bad');return}
+    const value=String(input?.value||'').trim().toLowerCase();
+    if(!value){setMsg('pcV50EmailMsg','Ingresá tu correo electrónico.','bad');input?.focus();return}
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)||input?.validity?.typeMismatch){
+      setMsg('pcV50EmailMsg',/^ML-/i.test(value)?'Ingresaste un código de compra. Escribí tu correo electrónico primero; el código se ingresa en el paso 2.':'Ingresá un correo electrónico válido, por ejemplo nombre@ejemplo.com.','bad');
+      input?.setAttribute('aria-invalid','true');input?.focus();return;
+    }
+    input?.removeAttribute('aria-invalid');
     if(typeof window.sendMagicLink!=='function'){setMsg('pcV50EmailMsg','El acceso todavía se está cargando. Probá nuevamente en unos segundos.','bad');return}
     const legacy=document.getElementById('email');if(legacy)legacy.value=value;
     btn.disabled=true;setMsg('pcV50EmailMsg','Enviando enlace…');
@@ -309,11 +315,13 @@
       await window.sendMagicLink();
       const legacyMsg=document.getElementById('authMsg');
       const failed=legacyMsg?.classList.contains('bad');
-      setMsg('pcV50EmailMsg',legacyMsg?.textContent||'Revisá tu correo para continuar.',failed?'bad':'good');
+      const legacyText=legacyMsg?.textContent||'';
+      const friendlyText=failed&&/invalid format|invalid email|unable to validate email/i.test(legacyText)?'Ingresá un correo electrónico válido, no tu código de compra.':legacyText;
+      setMsg('pcV50EmailMsg',friendlyText||'Revisá tu correo para continuar.',failed?'bad':'good');
       if(failed){btn.disabled=false;return}
       let left=60;const base=btn.textContent.includes('CONTINUAR')?'ENVIAR ENLACE Y CONTINUAR':'ENVIAR ENLACE DE ACCESO';btn.textContent=`REENVIAR EN ${left}s`;
       const timer=setInterval(()=>{left--;if(left<=0){clearInterval(timer);btn.disabled=false;btn.textContent=base}else btn.textContent=`REENVIAR EN ${left}s`},1000);
-    }catch(e){btn.disabled=false;setMsg('pcV50EmailMsg',e?.message||'No se pudo enviar el enlace.','bad')}
+    }catch(e){btn.disabled=false;setMsg('pcV50EmailMsg',/invalid format|invalid email|unable to validate email/i.test(String(e?.message||''))?'Ingresá un correo electrónico válido, no tu código de compra.':(e?.message||'No se pudo enviar el enlace.'),'bad')}
   }
 
   async function activateCode(){
