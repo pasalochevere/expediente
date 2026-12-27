@@ -1,9 +1,9 @@
 (()=>{
 'use strict';
 
-const API='https://awuzunqfsbqyjsxlkdsb.supabase.co/functions/v1/cofre-api';
+const API='https://fzbndgfnqxcacsvlitui.supabase.co/functions/v1/cofre-gd';
 const SPACE='fcc9beca-9f9f-41cd-98e7-ab84645f5f65';
-const KEY_STORAGE='primavera-dai-cloud-key-v1';
+const KEY_STORAGE='primavera-dai-cloud-key-v3';
 const MIGRATION_PREFIX='primavera-dai-cloud-uploaded-v2-';
 const $=id=>document.getElementById(id);
 const esc=s=>(s??'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,16 +27,8 @@ function injectStyles(){
   document.head.appendChild(s);
 }
 
-function readKey(){try{return localStorage.getItem(KEY_STORAGE)||''}catch(e){return''}}
-function saveKey(v){try{localStorage.setItem(KEY_STORAGE,v)}catch(e){}}
-function consumeHash(){
-  try{
-    const h=new URLSearchParams(location.hash.replace(/^#/,''));
-    const k=h.get('k');
-    if(k){saveKey(k);history.replaceState(null,'',location.pathname+location.search);return k;}
-  }catch(e){}
-  return readKey();
-}
+function readKey(){try{return sessionStorage.getItem(KEY_STORAGE)||''}catch(e){return''}}
+function saveKey(v){try{sessionStorage.setItem(KEY_STORAGE,v)}catch(e){}}
 function headers(key,json=false){const h={'x-cofre-space':SPACE,'x-cofre-key':key};if(json)h['Content-Type']='application/json';return h;}
 async function api(key,opts={}){
   const fetchOpts={...opts,headers:{...(opts.headers||{}),...headers(key,!!opts.json)}};
@@ -56,7 +48,7 @@ function addCloudShell(){
   if(!mail) return null;
   const bar=document.createElement('div');
   bar.className='cloudBar';
-  bar.innerHTML='<div><b>☁ COFRE COMPARTIDO</b><span id="cloudStatus">Conectando…</span></div><button id="shareCofre" type="button">🔗 COMPARTIR</button>';
+  bar.innerHTML='<div><b>☁ COFRE COMPARTIDO</b><span id="cloudStatus">Conectando…</span></div><button id="shareCofre" type="button">ACTUALIZAR</button>';
   mail.insertBefore(bar,mail.firstChild);
   const safe=document.createElement('div');
   safe.id='localSafety';safe.className='localSafety';
@@ -74,7 +66,7 @@ function addCloudShell(){
 
 function accessPanel(onConnect){
   const g=$('cloudGallery');if(!g)return;
-  g.innerHTML='<div class="cloudAccess"><b>🔐 ACCESO AL COFRE</b><p>Ingresá el código compartido una sola vez en este dispositivo. Tus fotos locales permanecen visibles y no se borran.</p><input id="cloudKeyInput" type="password" autocomplete="off" placeholder="Código del cofre"><button id="cloudConnect" type="button">ENTRAR AL COFRE</button><span id="cloudAccessMsg"></span></div>';
+  g.innerHTML='<div class="cloudAccess"><b>🔐 ACCESO AL COFRE</b><p>Ingresá el código personal para esta sesión. Tus fotos locales permanecen visibles y no se borran.</p><input id="cloudKeyInput" type="password" autocomplete="off" placeholder="Código del cofre"><button id="cloudConnect" type="button">ENTRAR AL COFRE</button><span id="cloudAccessMsg"></span></div>';
   $('cloudConnect')?.addEventListener('click',()=>onConnect(($('cloudKeyInput')?.value||'').trim()));
 }
 
@@ -155,38 +147,6 @@ async function readLocalItems(){
   }catch(e){return [];}
 }
 
-async function migrateLocal(key){
-  const items=await readLocalItems();
-  const withBlob=items.filter(x=>x&&x.blob);
-  if(!withBlob.length) return {local:items.length,uploaded:0,pending:0,failed:0};
-  let uploaded=0,failed=0,pending=0;
-  const todo=[];
-  for(const item of withBlob){
-    const marker=MIGRATION_PREFIX+item.id;
-    let done=false;try{done=localStorage.getItem(marker)==='1'}catch(e){}
-    if(!done) todo.push(item);
-  }
-  pending=todo.length;
-  if(!todo.length) return {local:items.length,uploaded:0,pending:0,failed:0};
-  status(`Subiendo respaldo local · 0/${todo.length}…`,'busy');
-  for(let i=0;i<todo.length;i++){
-    const item=todo[i];
-    try{
-      const trip=(item.trip||'SALIDA').trim()||'SALIDA';
-      const date=item.date||'';
-      const file=item.blob instanceof File?item.blob:new File([item.blob],item.name||'recuerdo.jpg',{type:item.type||item.blob.type||'application/octet-stream'});
-      await uploadFile(key,file,trip,date);
-      try{localStorage.setItem(MIGRATION_PREFIX+item.id,'1')}catch(e){}
-      uploaded++;
-      status(`Subiendo respaldo local · ${uploaded}/${todo.length}…`,'busy');
-    }catch(err){
-      failed++;
-      console.warn('No pude migrar',item?.name,err);
-    }
-  }
-  return {local:items.length,uploaded,pending:Math.max(0,todo.length-uploaded-failed),failed};
-}
-
 function wireUpload(key){
   const input=$('mfile'),oldSave=$('save'),oldClear=$('clear');
   if(!input||!oldSave) return;
@@ -198,63 +158,37 @@ function wireUpload(key){
     save.disabled=true;status(`Subiendo ${files.length} archivo${files.length===1?'':'s'}…`,'busy');
     try{for(const f of files)await uploadFile(key,f,trip,date);input.value='';if($('pending'))$('pending').textContent='Todavía no seleccionaste archivos.';await renderCloud(key);}catch(err){alert(err.message);save.disabled=false;}
   });
-  if(oldClear){
-    const clear=oldClear.cloneNode(true);oldClear.replaceWith(clear);clear.id='clear';clear.disabled=false;
-    clear.addEventListener('click',async()=>{if(!confirm('¿Borrar TODOS los recuerdos compartidos de la nube? El respaldo local de este navegador NO se borra.'))return;try{await api(key,{method:'POST',json:true,body:JSON.stringify({action:'clear'})});await renderCloud(key);}catch(err){alert(err.message);}});
-  }
+  if(oldClear)oldClear.style.display='none';
 }
-
 async function boot(){
   addCloudShell();
-  let key=consumeHash();
-  const connect=async candidate=>{
-    if(!candidate)return;
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+  const btn=$('shareCofre'),input=$('mfile');
+  if(input){input.accept='image/jpeg,image/png,image/webp,image/heic,image/heif';input.disabled=true}
+  if($('save'))$('save').disabled=true;
+  if($('clear'))$('clear').style.display='none';
+  btn.hidden=true;
+  showLocalGallery(false);
+  const connect=async k=>{
+    if(!k)return;
     try{
-      status('Validando acceso…','busy');
-      await api(candidate,{method:'GET'});
-      saveKey(candidate);key=candidate;
-      await startCloud(key);
-    }catch(err){
-      const msg=$('cloudAccessMsg');if(msg)msg.textContent=err.message;
-      status('Sin conexión · recuerdos locales seguros','err');
-      safety('<b>Respaldo local activo.</b> La nube todavía no está conectada; tus carpetas y fotos de este navegador siguen visibles.',true);
-      showLocalGallery(true);
-    }
+      await renderCloud(k);
+      saveKey(k);
+      if(input)input.disabled=false;
+      wireUpload(k);
+      safety('Fotos privadas · Hasta 20 MB por foto. Tocá Actualizar para ver las últimas subidas.',true);
+      btn.hidden=false;
+      const refresh=()=>renderCloud(k).catch(()=>status('Sin conexión · reintentá','err'));
+      btn.onclick=refresh;
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+      const out=document.createElement('button');out.type='button';out.textContent='SALIR';
+      out.onclick=()=>{saveKey('');location.reload()};btn.after(out);
+    }catch(e){accessPanel(connect);status('Acceso pendiente','err');$('cloudAccessMsg').textContent=e.message}
   };
-  async function startCloud(k){
-    wireUpload(k);
-    const before=await renderCloud(k);
-    const mig=await migrateLocal(k);
-    const after=(mig.uploaded>0||mig.failed>0)?await renderCloud(k):before;
-    if(mig.failed>0){
-      showLocalGallery(true);
-      safety(`<b>Respaldo local preservado.</b> Se subieron ${mig.uploaded} recuerdo${mig.uploaded===1?'':'s'} y quedaron ${mig.failed} pendiente${mig.failed===1?'':'s'} para reintentar. No se borró nada local.`,true);
-      status(`Nube ${after.count} · ${mig.failed} pendiente${mig.failed===1?'':'s'}`,'err');
-    }else if(mig.local>0){
-      showLocalGallery(false);
-      safety(`<b>Respaldo local conservado.</b> ${mig.local} recuerdo${mig.local===1?'':'s'} de este navegador están sincronizados; las copias locales no se eliminaron.`,true);
-    }else{
-      showLocalGallery(false);
-      safety('Este dispositivo no tenía recuerdos locales pendientes. El Cofre se está leyendo desde la nube.',true);
-    }
-    $('shareCofre')?.addEventListener('click',async()=>{
-      const link=`${location.origin}${location.pathname}#k=${encodeURIComponent(k)}`;
-      try{await navigator.clipboard.writeText(link);status('Link de acceso copiado','ok');}catch(e){prompt('Copiá este link para compartir:',link);}
-    });
-  }
-  if(!key){
-    status('Falta código · recuerdos locales seguros','err');
-    accessPanel(connect);showLocalGallery(true);return;
-  }
-  try{
-    await startCloud(key);
-  }catch(err){
-    status('Sin conexión · recuerdos locales seguros','err');
-    safety(`<b>La nube no respondió.</b> Tus carpetas y fotos locales siguen intactas. Error: ${esc(err.message)}`,true);
-    showLocalGallery(true);
-    const g=$('cloudGallery');if(g)g.innerHTML='<div class="cloudEmpty">No pude conectar con la nube. Recargá para reintentar; el respaldo local sigue visible.</div>';
-  }
+  safety('Tus copias locales se conservan en este dispositivo.',true);
+  status('Acceso personal');
+  accessPanel(connect);
+  await connect(readKey());
 }
-
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});else boot();
 })();
