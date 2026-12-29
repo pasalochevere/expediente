@@ -22,6 +22,10 @@ Deno.serve(async req=>{
   if(authError||!user||user.is_anonymous||!user.email||!user.email_confirmed_at)return out(401,{ok:false,error:"Verificá tu correo para continuar."});
   const admin=createClient(url,service,{auth:{persistSession:false}});
   const body=await req.json();
+  if(body.action!=="issue"&&body.action!=="redeem")return invalid();
+  const quota=await admin.rpc("pc_easy_allow_attempt_candidate",{p_user_id:user.id,p_action:body.action});
+  if(quota.error)return out(503,{ok:false,error:"Acceso rápido no disponible."});
+  if(quota.data!==true)return out(429,{ok:false,error:"Demasiados intentos. Probá más tarde."});
   if(body.action==="issue"){
    const owner=Deno.env.get("PC_EASY_ADMIN_EMAIL")?.trim().toLowerCase();
    if(!owner||user.email.toLowerCase()!==owner)return out(403,{ok:false});
@@ -34,8 +38,8 @@ Deno.serve(async req=>{
   }
   if(body.action==="redeem"){
    if(typeof body.token!=="string"||!(/^[A-Za-z0-9_-]{43}$/.test(body.token))||typeof body.device_id!=="string"||body.device_id.length>120||!body.device_id.trim())return invalid();
-   // Required before enabling flag: durable per-user rate limiting and shared
-   // row locks across ALL legacy routes. Candidate remains disabled until then.
+   // Required before enabling flag: shared row locks across ALL legacy routes,
+   // distributed abuse controls and independent concurrency tests.
    const {data,error}=await admin.rpc("pc_easy_redeem_candidate",{p_token_hash:await hash(body.token),p_user_id:user.id,p_email:user.email,p_device_id:body.device_id,p_label:String(body.device_label||"").slice(0,160),p_activation_code:code()});
    if(error)return invalid();
    return out(200,{ok:true,license:data});
