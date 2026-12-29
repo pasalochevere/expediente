@@ -96,5 +96,29 @@ function resetSale(){$('saleRef').value='';$('buyerEmail').value='';$('accessKin
 function clearFilters(){$('search').value='';$('filterChannel').value='';$('filterKind').value='';$('filterStatus').value='';$('filterProduct').value='';renderHistory()}
 $('channel').onchange=syncChannel;$('accessKind').onchange=syncAccess;$('durationPreset').onchange=syncAccess;$('customDays').oninput=syncAccess;$('saleRef').oninput=()=>{if($('channel').value==='ML')$('saleRef').value=$('saleRef').value.replace(/\D/g,'').slice(0,16)};$('createBtn').onclick=createLicense;$('newSaleBtn').onclick=resetSale;$('copyCodeBtn').onclick=async()=>{if(current)await copyText(current.license_key);$('copyCodeBtn').textContent='Copiado';setTimeout(()=>$('copyCodeBtn').textContent='Copiar código',1000)};$('copyMessageBtn').onclick=async()=>{if(current)await copyText($('buyerMessage').textContent);$('copyMessageBtn').textContent='Mensaje copiado';setTimeout(()=>$('copyMessageBtn').textContent='Copiar mensaje al comprador',1100)};$('refreshBtn').onclick=loadHistory;['search','filterChannel','filterKind','filterStatus','filterProduct'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderHistory));$('clearFilters').onclick=clearFilters;$('historyMessageClose').onclick=closeHistoryMessage;$('historyMessageOverlay').onclick=e=>{if(e.target===$('historyMessageOverlay'))closeHistoryMessage()};$('historyCopyCode').onclick=async()=>{if(!historyMessageLicense)return;await copyText(historyMessageLicense.license_key);$('historyCopyCode').textContent='Código copiado';setTimeout(()=>$('historyCopyCode').textContent='Copiar código',1000)};$('historyCopyMessage').onclick=async()=>{if(!historyMessageLicense)return;await copyText($('historyMessageText').textContent);$('historyCopyMessage').textContent='Mensaje copiado';setTimeout(()=>$('historyCopyMessage').textContent='Copiar mensaje',1100)};
 async function init(){if(!await checkSession())return;try{await loadConfig();$('createBtn').disabled=false;msg('createMsg','Elegí producto, cargá la referencia y generá el código.');await loadHistory()}catch(e){msg('sessionState','Error al cargar el administrador: '+(e.message||e),'bad')}}sb.auth.onAuthStateChange(()=>setTimeout(init,0));init();
+
+/* PC-EASY-01B candidate. No automatic messages. Edge disabled until certified. */
+(()=>{
+let busy=false;
+async function issue(r,button){
+ if(busy||!r?.id||r.source!=='mercadolibre'||r.status!=='available'||archivedMap.has(r.id)||accessKindOf(r)!=='commercial'){alert('Elegí una licencia comercial de Mercado Libre sin activar.');return;}
+ if(!confirm('Confirmá que verificaste esta venta en Mercado Libre: pagada, no cancelada, comprador correcto y entrega autorizada. Generar un enlace nuevo revoca el anterior. El enlace vence en 7 días. No se enviará ningún mensaje automáticamente.'))return;
+ busy=true;button.disabled=true;const old=button.textContent;button.textContent='Generando…';
+ try{
+  const {data,error}=await sb.functions.invoke('pasalochevere-easy-access',{body:{action:'issue',license_id:r.id,sale_verified:true}});
+  if(error||!data?.ok||typeof data.url!=='string')throw Error('No se pudo generar el enlace. El código tradicional sigue disponible.');
+  const u=new URL(data.url);if(u.origin!=='https://pasalochevere.github.io'||u.pathname!=='/expediente/portal-v2/'||!/^#claim=[A-Za-z0-9_-]{43}$/.test(u.hash))throw Error('Enlace inválido.');
+  const message='¡Gracias por elegir PasaloChévere! Tu compra está lista. Abrí tu enlace personal, verificá tu correo y activá tu juego: '+u.href+' . El enlace vence en 7 días; tu licencia comienza al activar. No compartas este enlace. Si necesitás ayuda, escribinos por este medio.';
+  await copyText(message);alert('Mensaje preparado y copiado. Verificá que la mensajería de la venta permita el envío del enlace. No fue enviado.');
+ }catch(e){alert(e.message||'No se pudo completar la operación.');}
+ finally{busy=false;button.disabled=false;button.textContent=old;}
+}
+function add(anchor,id,row){
+ const a=$(anchor);if(!a||$(id))return;
+ const b=document.createElement('button');b.type='button';b.id=id;b.className='btn';b.textContent='Copiar mensaje con enlace rápido';b.onclick=()=>issue(row(),b);a.insertAdjacentElement('afterend',b);
+}
+add('copyMessageBtn','pcEasyNew',()=>current);
+add('historyCopyMessage','pcEasyHistory',()=>historyMessageLicense);
+})();
 </script><script src="../portal-v2/biblioteca.js?v=1"></script><script src="./digital-delivery-v1.js?v=lib1" defer></script>
 </body></html>
