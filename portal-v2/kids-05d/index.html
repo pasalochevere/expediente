@@ -6,7 +6,7 @@
 <nav><a href="../" target="_blank" rel="noopener">Iniciar sesión en el portal</a><button id="refresh">Actualizar biblioteca</button><button hidden id="proof">Autoprueba 04B</button></nav>
 <div id="msg" role="status">Comprobando la sesión…</div><div id="cards"></div>
 <footer>Acceso reservado · Ventas deshabilitadas. Usá una fuente de música autorizada. Spotify es para uso personal y no comercial. No incluye grabaciones.</footer></main>
-<div id="screen" hidden><button id="exit">Volver a Mi biblioteca ✕</button></div>
+<div id="screen" hidden><div style="text-align:right"><span style="color:white" id="tip"></span><button id="expand">Ampliar visor</button><button id="exit">Volver a Mi biblioteca ✕</button></div></div>
 <script src="../biblioteca.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -17,10 +17,12 @@ function deviceId(){let v=localStorage.getItem(DEVICE_KEY);if(!v){v=(crypto.rand
 const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,detectSessionInUrl:false,autoRefreshToken:true}});
 const el=id=>document.getElementById(id),notice=t=>el('msg').textContent=t;
 let timer,running=false;
-function closeView(){clearInterval(timer);el('screen').querySelector('iframe')?.remove();el('screen').hidden=true;document.body.style.overflow=''}
-el('exit').onclick=closeView;
+function closeView(){el('tip').textContent='';clearInterval(timer);el('screen').querySelector('iframe')?.remove();el('screen').hidden=true;document.body.style.overflow=''}
+el('exit').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});closeView()};
+el('expand').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await el('screen').requestFullscreen()}catch{el('tip').textContent='Usá F11 en la computadora.'}};
+document.addEventListener('fullscreenchange',()=>{el('expand').textContent=document.fullscreenElement?'Salir de pantalla completa':'Ampliar visor'});
 function show(html,sku){
- closeView();let f=document.createElement('iframe');f.title=sku||'Autoprueba 04B';f.allowFullscreen=true;
+ closeView();let f=document.createElement('iframe');f.title=sku||'Autoprueba 04B';f.allowFullscreen=true;f.allow="fullscreen";
  if(sku)f.setAttribute('sandbox','allow-scripts allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
  f.srcdoc=html;el('screen').append(f);el('screen').hidden=false;document.body.style.overflow='hidden';
  timer=setInterval(async()=>{try{await call(sku?'vigencia':'lista',sku)}catch{if(f.isConnected){closeView();notice('La sesión o el acceso venció. Volvé a ingresar.')}}},45000)
