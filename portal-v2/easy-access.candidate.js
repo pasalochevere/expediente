@@ -1,4 +1,4 @@
-/* PC-EASY-01B candidate, not deployed. Uses existing portal auth and protected library. */
+/* PC-EASY-01D candidate, not deployed. Uses existing portal auth and protected library. */
 (()=>{
 'use strict';
 const key='pc_easy_input_v2';
@@ -14,14 +14,18 @@ const note=document.createElement('p');note.setAttribute('role','status');note.s
 const confirm=document.createElement('button');confirm.type='button';confirm.className='btn primary';confirm.textContent='ACTIVAR MI COMPRA';confirm.hidden=true;
 const cancel=document.createElement('button');cancel.type='button';cancel.className='btn';cancel.textContent='Cancelar acceso rápido';
 const change=document.createElement('button');change.type='button';change.className='btn';change.textContent='Usar otro correo';change.hidden=true;
-const actions=document.createElement('div');actions.className='authrow';actions.append(confirm,change,cancel);box.append(title,note,actions);document.getElementById('loginBox').before(box);
+const actions=document.createElement('div');actions.className='authrow';const enter=document.createElement('button');enter.type='button';enter.className='btn primary';enter.textContent='INGRESAR CON MI CORREO';
+enter.onclick=()=>{if(typeof window.pcV50RequireEmail==='function')window.pcV50RequireEmail('library');else document.getElementById('email')?.focus()};
+actions.append(enter,confirm,change,cancel);box.append(title,note,actions);box.style.cssText='max-width:680px;margin:16px auto;scroll-margin-top:12px';
+const css=document.createElement('style');css.textContent='#pcEasyBox [hidden]{display:none!important} #pcEasyBox .authrow{display:flex;flex-wrap:wrap;gap:10px} #pcEasyBox button{white-space:normal}';box.append(css);
+document.body.prepend(box);
 function clear(){token=null;try{sessionStorage.removeItem(key)}catch{}}
 let generation=0;
 async function paint(){const current=++generation;if(done||busy)return;
  const {data:{session}}=await sb.auth.getSession();if(current!==generation||done||busy)return;
  const email=session?.user?.email;const logged=!!email&&!session.user.is_anonymous;
- confirm.hidden=!logged;change.hidden=!logged;
- note.textContent=logged?'Confirmá que esta es tu cuenta: '+email+'. La compra quedará vinculada a ella.':'Ingresá tu correo abajo y abrí el enlace que recibas. Si el correo abre otra pestaña, volvé a abrir tu enlace de compra. No hace falta copiar el código.';
+ enter.hidden=logged;confirm.hidden=!logged;change.hidden=!logged;
+ note.textContent=logged?'Confirmá que esta es tu cuenta: '+email+'. La compra quedará vinculada a ella.':'Ingresá tu correo y abrí el enlace que recibas. Si el correo abre otra pestaña, volvé a abrir tu enlace de compra. No hace falta copiar el código.';
 }
 cancel.onclick=()=>{if(busy)return;clear();done=true;box.remove()};
 change.onclick=async()=>{if(busy)return;busy=true;confirm.disabled=true;change.disabled=true;try{await sb.auth.signOut();}finally{busy=false;confirm.disabled=false;change.disabled=false;paint()}};
@@ -44,5 +48,8 @@ confirm.onclick=async()=>{if(busy||done||!token)return;if(!valid(entry)){clear()
  }catch(e){note.textContent=e instanceof Error?e.message:'No se pudo completar la activación.'}
  finally{busy=false;confirm.disabled=false;change.disabled=false;cancel.disabled=false}
 };
-sb.auth.onAuthStateChange(()=>setTimeout(paint,0));paint();setTimeout(()=>box.scrollIntoView({block:'start'}),200);
+sb.auth.onAuthStateChange(()=>setTimeout(paint,0));paint();const reveal=()=>{if(!done&&box.isConnected&&!document.body.classList.contains('pcV50GateOpen'))box.scrollIntoView({block:'start',behavior:'instant'})};
+const observer=new MutationObserver(()=>{if(document.body.classList.contains('pcV56Ready')){observer.disconnect();requestAnimationFrame(reveal)}});
+observer.observe(document.body,{attributes:true,attributeFilter:['class']});setTimeout(()=>observer.disconnect(),8000);reveal();
 })();
+

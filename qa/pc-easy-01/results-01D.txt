@@ -1,0 +1,19 @@
+Chromium 158.0.8127.0
+390 0 PASS
+390 1 PASS
+390 2 PASS
+1366 0 PASS
+1366 1 PASS
+1366 2 PASS
+25 mixed owner races + 25 mixed last-slot races PASS
+BINGO-HIT-30 PASS
+PC-MV27-PACK PASS
+PC-TP-PREMIUM PASS
+RUNAS-24 PASS
+TAROT-78 PASS
+VINC-001 PASS
+PSQ-BUTTER-20 PASS
+QMR-001 PASS
+expiry while blocked PASS
+revocation, archive, expiry, disabled TP, invalid proof, link replacement, role denial PASS
+rollback after rejected device insert PASS

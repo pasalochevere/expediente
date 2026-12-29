@@ -1,4 +1,4 @@
--- PC-EASY-01A | CANDIDATE ONLY. Do not apply to production.
+-- PC-EASY-01D | CANDIDATE ONLY. Do not apply to production.
 -- Requires isolated QA and migration review. Edge must authenticate with auth.getUser()
 -- and pass only server-derived user ID/email. Never expose service_role to browser.
 begin;
@@ -37,21 +37,41 @@ end;$$;
 revoke all on function public.pc_easy_issue_candidate(uuid,text,timestamptz) from public,anon,authenticated;
 grant execute on function public.pc_easy_issue_candidate(uuid,text,timestamptz) to service_role;
 -- Lock the license BEFORE the claim, using the same lock order as issuing.
--- All legacy activation/device registration routes must adopt the same locking
--- before this candidate is eligible for production. Otherwise races remain.
-create function public.pc_easy_redeem_candidate(p_token_hash text,p_user_id uuid,p_email text,p_device_id text,p_label text,p_activation_code text)
+-- Manual and quick paths enter one service-only transaction. Never accept
+-- user identity, mode, product or license ID directly from the browser.
+create function public.pc_easy_redeem_candidate(p_token_hash text,p_user_id uuid,p_email text,p_device_id text,p_label text,p_activation_code text,
+ p_mode text default 'claim',p_id uuid default null,p_product text default null,p_proof text default null)
 returns jsonb language plpgsql security invoker set search_path='' as $$
-declare l public.exp_licenses%rowtype; c pc_easy_private.claims%rowtype; lid uuid; used integer; stamp timestamptz:=now();
+declare l public.exp_licenses%rowtype; c pc_easy_private.claims%rowtype; lid uuid; used integer; stamp timestamptz;
 begin
  if p_user_id is null or coalesce(trim(p_email),'')='' or coalesce(trim(p_device_id),'')='' or length(p_device_id)>120 then raise exception 'Identidad o dispositivo inválido'; end if;
- select license_id into lid from pc_easy_private.claims where token_hash=p_token_hash;
- if not found then raise exception 'Enlace no disponible'; end if;
+ if p_mode='claim' then
+  select license_id into lid from pc_easy_private.claims where token_hash=p_token_hash;
+ elsif p_mode in ('purchase','owned','device') and p_token_hash is null then
+  lid:=p_id;
+ else raise exception 'Modo inválido'; end if;
  select * into l from public.exp_licenses where id=lid for update;
- if not found then raise exception 'Enlace no disponible'; end if;
- select * into c from pc_easy_private.claims where token_hash=p_token_hash and license_id=lid for update;
- if not found or c.revoked_at is not null or c.expires_at<=stamp then raise exception 'Enlace no disponible'; end if;
- if c.consumed_by is not null and c.consumed_by<>p_user_id then raise exception 'Enlace no disponible'; end if;
- if l.archived_at is not null or l.status not in ('available','active') or l.product_code='MASTER-ALL'
+ if not found then raise exception 'Acceso no disponible'; end if;
+ if p_mode='claim' then
+  select * into c from pc_easy_private.claims where token_hash=p_token_hash and license_id=lid for update;
+  if not found or c.revoked_at is not null or c.expires_at<=clock_timestamp()
+   or l.source is distinct from 'mercadolibre' or l.order_ref is null or l.product_code='MASTER-ALL'
+   or (c.consumed_by is not null and c.consumed_by<>p_user_id) then raise exception 'Enlace no disponible'; end if;
+ elsif l.product_code is distinct from p_product
+  or (p_mode='purchase' and (p_proof is null or l.license_key is distinct from p_proof))
+  or (p_mode='owned' and lower(trim(l.owner_email)) is distinct from lower(trim(p_email)))
+  or (p_mode='device' and (l.status<>'active' or p_proof is null or l.activation_code is distinct from p_proof))
+ then raise exception 'Acceso no disponible'; end if;
+ if l.product_code='PC-TP-PREMIUM' then
+  perform 1 from public.pc_digital_catalog where product_code=l.product_code and enabled is true for share;
+  if not found or l.duration_hours is distinct from 8760 or l.device_limit is distinct from 2 then raise exception 'Producto no disponible'; end if;
+ end if;
+ stamp:=clock_timestamp();
+ if p_mode='claim' and c.expires_at<=stamp then raise exception 'Enlace no disponible'; end if;
+ if coalesce(l.device_limit,0)<1 or l.duration_hours is null or exists(
+   select 1 from public.pc_license_devices where license_id=l.id and user_id is distinct from p_user_id
+ ) then raise exception 'Acceso requiere revisión'; end if;
+ if l.archived_at is not null or l.status not in ('available','active')
  or (l.activated_by_user_id is not null and l.activated_by_user_id<>p_user_id)
  or (l.first_user_id is not null and l.first_user_id<>p_user_id)
  or (l.owner_email is not null and lower(trim(l.owner_email))<>lower(trim(p_email)))
@@ -74,10 +94,10 @@ begin
  update pc_easy_private.claims set consumed_at=coalesce(consumed_at,stamp),consumed_by=p_user_id where token_hash=p_token_hash;
  select count(*) into used from public.pc_license_devices where license_id=l.id;
  return jsonb_build_object('product_code',l.product_code,'activation_code',l.activation_code,'activated_at',l.activated_at,
- 'expires_at',l.expires_at,'device_limit',l.device_limit,'devices_used',used,'status',l.status);
+ 'expires_at',l.expires_at,'duration_hours',l.duration_hours,'device_limit',l.device_limit,'devices_used',used,'status',l.status);
 end;$$;
-revoke all on function public.pc_easy_redeem_candidate(text,uuid,text,text,text,text) from public,anon,authenticated;
-grant execute on function public.pc_easy_redeem_candidate(text,uuid,text,text,text,text) to service_role;
+revoke all on function public.pc_easy_redeem_candidate(text,uuid,text,text,text,text,text,uuid,text,text) from public,anon,authenticated;
+grant execute on function public.pc_easy_redeem_candidate(text,uuid,text,text,text,text,text,uuid,text,text) to service_role;
 commit;
 -- No grants to browser roles. No license rows inserted or updated on installation.
 -- Do not run on live DB: integration, role, concurrency, rollback tests required.
