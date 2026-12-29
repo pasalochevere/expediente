@@ -1,0 +1,79 @@
+<!doctype html><html lang="es-AR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Mi biblioteca · Bingo Musical Kids</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4fc;color:#231c40;font:16px/1.45 system-ui}main{width:min(1100px,92%);margin:auto}header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:18px 0}header{justify-content:space-between}a{color:#5135a5;font-weight:700}section{background:#26194a;color:white;padding:clamp(18px,4vw,42px);border-radius:24px}small{font-size:12px;letter-spacing:1px;font-weight:800}h1{font-size:clamp(28px,5vw,52px);line-height:1.1;margin:12px 0}p{margin:10px 0}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:18px}article{background:white;border-radius:20px;padding:23px;border-top:6px solid var(--c);box-shadow:0 7px 24px #3c23780a}article small{color:var(--c)}h2{margin:8px 0}button,input,select{font:inherit;border-radius:12px;padding:12px;max-width:100%;min-width:0}button{background:var(--c,#5c39b7);color:white;cursor:pointer;font-weight:700;border:none}button:disabled{opacity:.55}input,select{background:#faf9fe;color:#241647;border:1px solid #cac3e3;flex:1}form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}input{min-width:min(190px,100%)}#msg{font-weight:650;color:#593594;margin:16px 0;overflow-wrap:anywhere}footer{padding:24px 0;color:#58506a}#screen{position:fixed;inset:0;z-index:5;background:#201836;display:flex;flex-direction:column}#screen[hidden],[hidden]{display:none!important}iframe{border:0;width:100%;flex:1;background:white}#screen button{align-self:end;padding:8px 18px;margin:4px}
+</style></head><body><main><header><a href="../#myGames" target="_blank" rel="noopener">← Mi biblioteca</a><small id="category">Packs de juegos</small></header>
+<section><small>PASALOCHÉVERE · PRUEBA PRIVADA 05D</small><h1>Bingo Musical Kids</h1><p>Activá cada volumen con su código. El plazo de 365 días empieza al activar y permite hasta dos dispositivos.</p></section>
+<nav><a href="../" target="_blank" rel="noopener">Iniciar sesión en el portal</a><button id="refresh">Actualizar biblioteca</button><button hidden id="proof">Autoprueba 04B</button></nav>
+<div id="msg" role="status">Comprobando la sesión…</div><div id="cards"></div>
+<footer>Acceso reservado · Ventas deshabilitadas. Usá una fuente de música autorizada. Spotify es para uso personal y no comercial. No incluye grabaciones.</footer></main>
+<div id="screen" hidden><button id="exit">Volver a Mi biblioteca ✕</button></div>
+<script src="../biblioteca.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+'use strict';
+const SUPABASE_URL='https://fzbndgfnqxcacsvlitui.supabase.co';
+const SUPABASE_KEY='sb_publishable_bJ91vnQUWHfFqWRO99fFkQ_dh0icDxo';
+const DEVICE_KEY='pc_device_id';
+function deviceId(){let v=localStorage.getItem(DEVICE_KEY);if(!v){v=(crypto.randomUUID?crypto.randomUUID():'dev_'+Date.now()+'_'+Math.random().toString(36).slice(2));localStorage.setItem(DEVICE_KEY,v)}return v}
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,detectSessionInUrl:false,autoRefreshToken:true}});
+const el=id=>document.getElementById(id),notice=t=>el('msg').textContent=t;
+let timer,running=false;
+function closeView(){clearInterval(timer);el('screen').querySelector('iframe')?.remove();el('screen').hidden=true;document.body.style.overflow=''}
+el('exit').onclick=closeView;
+function show(html,sku){
+ closeView();let f=document.createElement('iframe');f.title=sku||'Autoprueba 04B';f.allowFullscreen=true;
+ if(sku)f.setAttribute('sandbox','allow-scripts allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox');
+ f.srcdoc=html;el('screen').append(f);el('screen').hidden=false;document.body.style.overflow='hidden';
+ timer=setInterval(async()=>{try{await call(sku?'vigencia':'lista',sku)}catch{if(f.isConnected){closeView();notice('La sesión o el acceso venció. Volvé a ingresar.')}}},45000)
+}
+async function call(action,sku='',code='',pdf=''){
+ const {data,error}=await client.rpc('pc_bmk27_05d',{p_accion:action,p_equipo:deviceId(),p_sku:sku,p_codigo:code,p_pdf:pdf});
+ if(error)throw Error(/Límite de dispositivos|Código incorrecto|Archivo incompleto|Licencia no disponible|Equipo sin registrar/.test(error.message)?error.message:'Ingresá con la cuenta habilitada en el portal y luego pulsá Actualizar biblioteca.');
+ return data
+}
+function bytes(b){return Uint8Array.from(atob(b),c=>c.charCodeAt(0))}
+const decode=b=>new TextDecoder().decode(bytes(b));
+async function verify(buffer,expected){
+ const hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buffer))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ if(hash!==expected)throw Error('La copia recibida difiere de la aprobada.')
+}
+async function job(fn){
+ if(running)return;running=true;notice('Comprobando acceso…');
+ try{await fn()}catch(e){notice(e.message)}finally{running=false}
+}
+async function refresh(){
+ el('cards').replaceChildren();el('proof').hidden=true;
+ const {data:{session}}=await client.auth.getSession();
+ if(!session)throw Error('Iniciá sesión en el portal en este mismo navegador. Después volvé a esta pestaña y pulsá Actualizar biblioteca.');
+ const items=await call('lista');el('proof').hidden=false;
+ notice(items.length+' productos de prueba · Los códigos funcionan solo en esta sección.');
+ for(let x of items){
+  const sku=x.sku,v=Number(sku.slice(-1))||0,active=x.estado==='active',card=document.createElement('article');
+  card.style.setProperty('--c',['#463192','#aa3048','#7722aa','#15518a'][v]);
+  function add(tag,t){let a=document.createElement(tag);a.textContent=t;card.append(a);return a}
+  add('small',sku);add('h2',x.titulo.split(' · ').pop());add('p',(v?'60 cartones · 36 canciones':'180 cartones · 108 canciones')+' · '+x.equipos+'/2 equipos');
+  if(x.estado==='available'){
+   const form=add('form',''),i=document.createElement('input'),b=document.createElement('button');i.placeholder='Código de prueba';i.setAttribute('aria-label','Código de '+sku);i.autocomplete='off';i.required=true;b.textContent='Activar';form.append(i,b);
+   form.onsubmit=e=>{e.preventDefault();job(async()=>{await call('activar',sku,i.value);await refresh()})}
+  }else if(active){
+   add('p','Vence el '+new Date(x.vence).toLocaleDateString('es-AR'));
+   if(!x.aqui)add('button','Registrar este equipo').onclick=()=>job(async()=>{await call('registrar',sku);await refresh()});
+   else{
+    add('button','JUGAR ONLINE').onclick=()=>job(async()=>{const r=await call('jugar',sku);show(decode(r.contenido),sku);notice('Partida abierta.')});
+    const form=add('form',''),sel=document.createElement('select'),b=document.createElement('button');sel.setAttribute('aria-label','PDF de '+sku);
+    for(let n of v?[v]:[1,2,3])for(let k of ['Premium','Eco','Spotify'])sel.add(new Option('Vol. '+n+' · '+k,'V'+n+'_'+k+'.pdf'));
+    b.textContent='DESCARGAR PDF';form.append(sel,b);form.onsubmit=e=>{e.preventDefault();job(async()=>{let name=sel.value,r=await call('pdf',sku,'',name),a=document.createElement('a');a.download='BMK27_'+name;a.href=URL.createObjectURL(new Blob([bytes(r.contenido)],{type:'application/pdf'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);notice('Descarga solicitada · '+name)})}
+   }
+  }else add('p','Acceso inactivo.');
+  el('cards').append(card)
+ }
+}
+el('proof').onclick=()=>job(async()=>{
+ const r=await call('prueba'),html=decode(r.plantilla).replace('@@APP@@',r.app);
+ await verify(new TextEncoder().encode(html),'e66fa37313c9b04b5c4326eb25d64767f8bb752e042f0d4ea16da6817ed09d34');
+ show(html,'');notice('Autoprueba original verificada.')
+});
+if(window.pcLibrary)el('category').textContent=pcLibrary.types.packs[0];
+el('refresh').onclick=()=>job(refresh);
+client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){closeView();el('cards').replaceChildren();el('proof').hidden=true;notice('Sesión cerrada.')}});
+job(refresh)
+</script></body></html>
