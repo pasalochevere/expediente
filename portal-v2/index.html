@@ -1,9 +1,19 @@
 <!doctype html>
 <html lang="es"><head><meta name="referrer" content="no-referrer"><script>
-/* PC-EASY-01B candidate: capture only claim fragments, never auth callback fragments. */
-(()=>{const m=location.hash.match(/^#claim=([A-Za-z0-9_-]{43})$/);
- if(!m)return;history.replaceState(null,'',location.pathname+location.search);
- window.pcEasyClaim=m[1];try{sessionStorage.setItem('pc_easy_claim_v1',JSON.stringify({token:m[1],until:Date.now()+30*60*1000}))}catch{}
+/* PC-EASY-01C: capture purchase credential before loading external scripts. */
+(()=>{
+ const h=location.hash.match(/^#(claim|code)=([A-Za-z0-9_-]{1,100})$/);
+ const url=new URL(location.href);const q=url.searchParams.get('code');
+ const validCode=v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,100}$/.test(v);
+ let kind=null,value=null;
+ if(h?.[1]==='claim'&&/^[A-Za-z0-9_-]{43}$/.test(h[2])){kind='claim';value=h[2]}
+ else if(h?.[1]==='code'&&validCode(h[2])){kind='code';value=h[2]}
+ else if(!location.hash&&validCode(q)){kind='code';value=q}
+ if(!kind)return;
+ url.searchParams.delete('code');if(h)url.hash='';
+ history.replaceState(null,'',url.pathname+url.search+url.hash);
+ window.pcEasyInput={kind,value,until:Date.now()+30*60*1000};
+ try{sessionStorage.setItem('pc_easy_input_v2',JSON.stringify(window.pcEasyInput));sessionStorage.removeItem('pc_easy_claim_v1')}catch{}
 })();
 </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PasaloChevere · Acceso personal</title>
