@@ -1,10 +1,12 @@
 /* PC-EASY-01B candidate, not deployed. Uses existing portal auth and protected library. */
 (()=>{
 'use strict';
-const key='pc_easy_claim_v1';
-let token=window.pcEasyClaim||null;delete window.pcEasyClaim;
-if(!token){try{const saved=JSON.parse(sessionStorage.getItem(key)||'null');if(saved&&saved.until>Date.now()&&/^[A-Za-z0-9_-]{43}$/.test(saved.token))token=saved.token;else sessionStorage.removeItem(key)}catch{}}
-if(!token)return;
+const key='pc_easy_input_v2';
+let entry=window.pcEasyInput||null;delete window.pcEasyInput;
+const valid=e=>e&&e.until>Date.now()&&((e.kind==='claim'&&/^[A-Za-z0-9_-]{43}$/.test(e.value))||(e.kind==='code'&&/^[A-Za-z0-9-]{8,100}$/.test(e.value)));
+if(!valid(entry)){try{entry=JSON.parse(sessionStorage.getItem(key)||'null')}catch{}}
+if(!valid(entry)){try{sessionStorage.removeItem(key)}catch{};return;}
+let token=entry.value;const kind=entry.kind;
 let busy=false,done=false;
 const box=document.createElement('section');box.className='box';box.id='pcEasyBox';
 const title=document.createElement('h2');title.textContent='Tu compra está lista';
@@ -23,12 +25,17 @@ async function paint(){const current=++generation;if(done||busy)return;
 }
 cancel.onclick=()=>{if(busy)return;clear();done=true;box.remove()};
 change.onclick=async()=>{if(busy)return;busy=true;confirm.disabled=true;change.disabled=true;try{await sb.auth.signOut();}finally{busy=false;confirm.disabled=false;change.disabled=false;paint()}};
-confirm.onclick=async()=>{if(busy||done||!token)return;busy=true;confirm.disabled=true;change.disabled=true;cancel.disabled=true;
+confirm.onclick=async()=>{if(busy||done||!token)return;if(!valid(entry)){clear();note.textContent='Volvé a escanear el QR o abrí tu enlace de compra.';confirm.disabled=true;return}busy=true;confirm.disabled=true;change.disabled=true;cancel.disabled=true;
  note.textContent='Verificando tu compra…';
  try{
   const {data:{user},error:authError}=await sb.auth.getUser();
   if(authError||!user?.email||user.is_anonymous||!user.email_confirmed_at)throw new Error('Verificá tu correo para continuar.');
-  const {data,error}=await sb.functions.invoke('pasalochevere-easy-access',{body:{action:'redeem',token,device_id:deviceId(),device_label:deviceLabel()}});
+  let data,error;
+  if(kind==='code'){
+   // Reuse the existing manual path, including its entitlement checks. No automatic redemption.
+   data=await callAccess({action:'activate',purchase_code:token,device_id:deviceId(),device_label:deviceLabel()});
+   if(data.master){done=true;clear();title.textContent='¡Ya es tuyo!';note.textContent='Acceso activado. Tus juegos aparecen en Mi biblioteca.';confirm.hidden=true;change.hidden=true;cancel.hidden=true;await loadMyGames();return;}
+  }else ({data,error}=await sb.functions.invoke('pasalochevere-easy-access',{body:{action:'redeem',token,device_id:deviceId(),device_label:deviceLabel()}}));
   if(error||!data?.ok||!data?.license)throw new Error('No pudimos completar el acceso. Revisá tu enlace o contactá a soporte.');
   done=true;clear();title.textContent='¡Ya es tuyo!';note.textContent='Compra activada. Tu acceso quedó asociado a esta cuenta.';confirm.hidden=true;change.hidden=true;cancel.hidden=true;
   const open=document.createElement('button');open.className='btn primary';open.textContent='VER MI JUEGO';actions.append(open);
