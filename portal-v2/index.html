@@ -1,5 +1,11 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta name="referrer" content="no-referrer"><script>
+/* PC-EASY-01B candidate: capture only claim fragments, never auth callback fragments. */
+(()=>{const m=location.hash.match(/^#claim=([A-Za-z0-9_-]{43})$/);
+ if(!m)return;history.replaceState(null,'',location.pathname+location.search);
+ window.pcEasyClaim=m[1];try{sessionStorage.setItem('pc_easy_claim_v1',JSON.stringify({token:m[1],until:Date.now()+30*60*1000}))}catch{}
+})();
+</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PasaloChevere · Acceso personal</title>
 <style>
 :root{
@@ -977,7 +983,7 @@ function closeCategories(){
 
 sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')closeOnline();setTimeout(renderSession,0)});
 setTimeout(renderSession,100);setTimeout(loadCatalog,120);setTimeout(renderPaymentReturn,160);
-</script><script src="c002-rc.js?v=lib2"></script><script>
+</script><script src="easy-access.candidate.js"></script><script src="c002-rc.js?v=lib2"></script><script>
 /* MASK-NAV-20: el estado lo determina el catálogo privado, nunca este HTML. */
 (function(){
  const state=document.getElementById("navidad-mask-state"),note=document.getElementById("navidad-mask-note"),actions=document.getElementById("navidad-mask-actions");
