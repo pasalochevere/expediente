@@ -765,6 +765,7 @@ function renderLicenses(list,target){
  g.innerHTML=order.filter(k=>groups[k]).map(k=>{
    const group=groups[k];
    const cards=group.items.map(l=>{
+     if(l.product_code==='PC-BMK-PACK')l={...l,product_name:'Bingo Musical Kids · Megapack (3 volúmenes)'};
      const active=l.status==='active'&&l.expires_at&&new Date(l.expires_at).getTime()>Date.now();
      const pending=!!l.can_activate;
      const hours=Number(l.duration_hours||8760);const duration=hours===8760?'12 MESES':hours===24?'1 DÍA':hours%24===0?`${hours/24} DÍAS`:`${hours} HORAS`;const date=l.expires_at?new Date(l.expires_at).toLocaleDateString('es-AR'):'Empieza al activar';
