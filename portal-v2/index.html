@@ -742,6 +742,7 @@ async function openGame(code,url){
 }
 function licenseCategory(l){
  const code=String(l.product_code||'').toUpperCase(),name=String(l.product_name||'').toUpperCase();
+ if(/^PC-BMK-(01|02|03|PACK)$/.test(code))return {key:'packs',label:'PACKS'};
  if(code==='PC-TP-PREMIUM')return {key:'packs',label:'PACKS'};
  if(code==='PC-MV27-PACK')return {key:'mv27',label:'☀ MODO VERANO 2027'};
  if(/^(PC-BMF27-PACK$|BINGO-|MASK-|PSQ-(?!FACTORY)|RETOS-800-PDF$|EXP-001-PDF$)/.test(code))return {key:'printables',label:'▤ IMPRIMIBLES & DESCARGAS'};
@@ -794,6 +795,10 @@ function renderLicenses(list,target){
      if(active&&!pending&&!quimeraPaused){
        const label=escapeHtml(pcLibrary.info(l.product_code).action);
        action=action.replace(/(<(?:a|button) [^>]*class="btn primary"[^>]*>)[^<]*/,(_,open)=>open+label);
+     }
+     if(active&&/^PC-BMK-(01|02|03|PACK)$/.test(l.product_code)){
+       const kidsUrl='./kids-05d/?sku='+encodeURIComponent(l.product_code);
+       action='<button type="button" class="btn primary" data-online="'+escapeHtml(l.product_code)+'" onclick="location.href=this.dataset.play" data-play="'+kidsUrl+'&amp;vista=jugar">JUGAR ONLINE</button><a class="btn" href="'+kidsUrl+'&amp;vista=pdf">DESCARGAR PDF</a>';
      }
      return '<article class="card" data-download="'+isPrintable+'" data-product-code="'+escapeHtml(l.product_code)+'" data-cat="'+licenseCategory(l).key+'" data-vr800="'+(isVr800?'true':'false')+'"><span class="status '+badgeClass+'">'+badge+'</span><h3>'+escapeHtml(l.product_code==='TORRE-MEGA'?'MEGA PACK VERDAD O RETO +800':isMPProduct(l.product_code)?'MODO PREVIA · Torre + 2 Ruletas':l.product_name)+'</h3><div class="accent">Código de acceso: <code>'+escapeHtml(code)+'</code></div><p>Vigencia: <b>'+duration+'</b><br>Vence: <b>'+date+'</b><br>Dispositivos registrados: <b>'+l.devices_used+' de '+l.device_limit+'</b>'+deviceManage+'</p>'+renderMPHistory(l)+'<div class="actions">'+action+'</div></article>';
    }).join('');
