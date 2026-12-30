@@ -27,5 +27,17 @@ a=s.index('await registerDevice(lic);')
 b=s.index('entitlement:',a)
 s=s[:a]+'''const current=await atomic(lic,"device");return json({ok:true,license:{...publicLicense(current),devices_used:current.devices_used,'''+s[b:]
 s=s.replace('lic.activated_by_user_id===user.id || String(lic.owner_email','lic.activated_by_user_id ? lic.activated_by_user_id===user.id : String(lic.owner_email')
+a=s.index('const {data:dev,error:ge}=',s.index('if(action==="release_device")'))
+b=s.index('    if(action==="me")',a)
+s=s[:a]+'''if(!user.email_confirmed_at||!deviceId)throw Error("Verificá tu cuenta y dispositivo.");
+      const {data:count,error}=await admin.rpc("pc_easy_release_candidate",{
+        p_id:lic.id,p_uid:user.id,p_code:norm(body.activation_code),p_current:deviceId,p_target:target
+      });
+      if(error)return json({ok:false,error:"No se pudo liberar el dispositivo."},409);
+      return json({ok:true,devices_used:count,device_limit:lic.device_limit});}
+'''+s[b:]
+s=s.replace('for(const lic of licenses){if(lic.product_code', 'for(const lic of licenses){if(lic.archived_at || (lic.activated_by_user_id && lic.activated_by_user_id!==user.id) || (lic.first_user_id && lic.first_user_id!==user.id))continue;if(lic.product_code')
+s=s.replace('if(user.is_anonymous || !user.email)', 'if(user.is_anonymous || !user.email || !user.email_confirmed_at)')
+assert 'pc_easy_release_candidate' in s and '.delete()' not in s and 'pc_easy_redeem_candidate' in s
 with Path(sys.argv[2]).open('x') as target:
     target.write(s)
