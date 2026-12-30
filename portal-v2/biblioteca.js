@@ -97,6 +97,7 @@ window.pcLibrary=(()=>{
   "packs",
   "JUGAR AHORA"
  ],
+ "PC-TP-PREMIUM": ["packs","JUGAR ONLINE"],
  "PC-MV27-PACK": [
   "packs",
   "JUGAR ONLINE"

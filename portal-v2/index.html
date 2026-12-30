@@ -274,7 +274,7 @@ body.pcV50PortalReady.pcV51Ready[data-pc-v5-view="library"] section#myGames{disp
 #pcTypes button:focus-visible{outline:3px solid white}
 #myGamesGrid .libraryGroup[hidden],.pcV51Ready #myGames>.catalog-title{display:none!important}
 #myGamesGrid .pcSmartMainActions .primary,.pcV51ContinueActions .pcV51Primary{white-space:normal!important;overflow-wrap:anywhere;min-width:0;height:auto}
-</style><script src="./biblioteca.js?v=1"></script></head><body><div class="wrap">
+</style><script src="./biblioteca.js?v=tp06b"></script></head><body><div class="wrap">
 <header class="top"><div class="brandwrap"><div class="seal"><span>PASALO<br>CHEVERE</span></div><div class="brand">PASALOCHEVERE<small>ACCESO PERSONAL · BIBLIOTECA DIGITAL</small></div></div><div class="pill">VIGENCIA SEGÚN TU ACCESO · HASTA 2 DISPOSITIVOS</div></header>
 
 <section class="hero">
@@ -723,6 +723,11 @@ async function playOnline(button,mvCode){
      try{saved=localStorage.getItem(stateKey)}catch{}
      window.addEventListener('message',saveGame);
      frame.srcdoc=window.mv08View(data.game,saved);
+    }else if(sku==='PC-TP-PREMIUM'){
+     frame.title='Tutti Party! — Premium híbrido';
+     frame.sandbox='allow-scripts';
+     // La confirmación nativa está bloqueada en este iframe.
+     frame.srcdoc=data.view.replace("if(round>0&&!confirm('¿Reiniciar las ocho rondas?'))return;",`if(round>0&&!window.tpOk){const d=document.createElement('dialog');d.innerHTML='<p>¿Reiniciar las ocho rondas?</p><button>Cancelar</button> <button>Reiniciar</button>';document.body.append(d);d.onclose=()=>d.remove();d.querySelector('button').onclick=()=>d.close();d.querySelectorAll('button')[1].onclick=()=>{d.close();window.tpOk=true;document.getElementById('reset').click();window.tpOk=false};d.showModal();return;}`);
     }else frame.srcdoc=data.view;
     box.append(frame);
    }
@@ -753,6 +758,7 @@ async function openGame(code,url){
 }
 function licenseCategory(l){
  const code=String(l.product_code||'').toUpperCase(),name=String(l.product_name||'').toUpperCase();
+ if(code==='PC-TP-PREMIUM')return {key:'packs',label:'PACKS'};
  if(code==='PC-MV27-PACK')return {key:'mv27',label:'☀ MODO VERANO 2027'};
  if(/^(PC-BMF27-PACK$|BINGO-|MASK-|PSQ-(?!FACTORY)|RETOS-800-PDF$|EXP-001-PDF$)/.test(code))return {key:'printables',label:'▤ IMPRIMIBLES & DESCARGAS'};
  if(isMPProduct(code))return {key:'adult',label:'♥ PAREJA & ADULTOS'};
@@ -792,6 +798,7 @@ function renderLicenses(list,target){
      if(isPrintable&&active)action='<a class="btn primary" href="../descargas/">VER MIS DESCARGAS</a><button class="btn" onclick="copyCode(\''+escapeHtml(l.activation_code||'')+'\');return false">COPIAR CÓDIGO</button>';
      if(active&&l.product_code==='PC-BMF27-PACK')action='<button type="button" class="btn primary" data-online="PC-BMF27-PACK" data-activation="'+escapeHtml(l.activation_code)+'" onclick="playOnline(this)">JUGAR AHORA</button><a class="btn" href="../descargas/" onclick="openGame(this.dataset.activation,this.href);return false" data-activation="'+escapeHtml(l.activation_code)+'">DESCARGAR PDF</a>';
      if(active&&l.product_code==='PC-MV27-PACK')action='<button type="button" class="btn primary" data-online="PC-MV27-PACK" data-activation="'+escapeHtml(l.activation_code)+'" onclick="playOnline(this)">JUGAR ONLINE</button><a class="btn" href="../descargas/" onclick="openGame(this.dataset.activation,this.href);return false" data-activation="'+escapeHtml(l.activation_code)+'">DESCARGAR PDF</a>';
+     if(active&&l.product_code==='PC-TP-PREMIUM')action='<button type="button" class="btn primary" data-online="PC-TP-PREMIUM" data-activation="'+escapeHtml(l.activation_code)+'" onclick="playOnline(this)">JUGAR ONLINE</button><a class="btn" href="../descargas/" onclick="openGame(this.dataset.activation,this.href);return false" data-activation="'+escapeHtml(l.activation_code)+'">DESCARGAR PDF</a>';
      if(quimeraPaused) action='<span class="btn" style="opacity:.78;pointer-events:none">PRÓXIMAMENTE · EN REDISEÑO</span>';
      const isVr800=active&&['TORRE-MEGA','T5XL-001','MONSTER-001'].includes(l.product_code);
      if(isVr800){
@@ -993,7 +1000,7 @@ function closeCategories(){
 
 sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')closeOnline();setTimeout(renderSession,0)});
 setTimeout(renderSession,100);setTimeout(loadCatalog,120);setTimeout(renderPaymentReturn,160);
-</script><script src="easy-access.candidate.js"></script><script src="c002-rc.js?v=lib2"></script><script>
+</script><script src="easy-access.candidate.js"></script><script id="pc-smartcards-v41a-js" src="./portal-smartcards-v41a.js?v=tp08"></script><script src="c002-rc.js?v=lib2"></script><script>
 /* MASK-NAV-20: el estado lo determina el catálogo privado, nunca este HTML. */
 (function(){
  const state=document.getElementById("navidad-mask-state"),note=document.getElementById("navidad-mask-note"),actions=document.getElementById("navidad-mask-actions");

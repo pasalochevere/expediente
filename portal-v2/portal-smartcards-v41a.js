@@ -99,6 +99,23 @@
     if(primary){
       // La acción principal ya viene rotulada según el producto.
       main.appendChild(primary);
+      // Las dos acciones del pack quedan a la vista. Preservar los controles y sus validaciones.
+      const pdf=primary.matches('button[data-online]') &&
+        [...actions.children].find(el=>el.matches('a.btn') && norm(el.textContent).trim()==='DESCARGAR PDF');
+      if(pdf){
+        main.style.setProperty('grid-template-columns','minmax(0,1fr)','important');
+        main.style.setProperty('flex-direction','column','important');
+        pdf.classList.add('primary');
+        for(const el of [primary,pdf]){
+          el.style.setProperty('background','linear-gradient(145deg,#b33e36,#842823)','important');
+          el.style.setProperty('color','#fff','important');
+          el.style.setProperty('border-color','rgba(190,72,63,.60)','important');
+          el.style.setProperty('box-shadow','0 9px 21px rgba(117,34,29,.22),inset 0 1px 0 rgba(255,255,255,.07)','important');
+          el.style.setProperty('width','100%','important');
+          el.style.setProperty('min-height','44px','important');
+        }
+        main.appendChild(pdf);
+      }
     }
 
     const detailBtn=document.createElement('button');
