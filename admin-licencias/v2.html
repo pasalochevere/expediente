@@ -42,6 +42,15 @@ function accessKindOf(r){const notes=String(r?.notes||'').toUpperCase();if(Strin
 function accessKindLabel(k){return k==='gift'?'REGALO/DEMO':k==='promo'?'PROMO/PRUEBA':'COMERCIAL'}
 function statusLabel(s){return s==='active'?'ACTIVO':s==='available'?'SIN ACTIVAR':s==='expired'?'VENCIDO':s==='revoked'?'REVOCADO':s==='archived'?'ARCHIVADO':String(s||'').toUpperCase()}
 function buyerText(lic){const name=lic.product_name||productName(lic.product_code),ch=lic.channel_name||channelNameBySource(lic.source),dur=durationText(lic);
+if(/^PC-BMK-(01|02|03|PACK)$/.test(lic.product_code))return `¡Gracias por elegir ${name}!
+
+Tu código de compra es ${lic.license_key}
+
+1. Abrí ${PORTAL} y verificá tu correo.
+2. En Activar compra, ingresá el código una sola vez.
+3. Entrá a Mi biblioteca → Packs. Elegí JUGAR ONLINE o DESCARGAR PDF. Para imprimir, seleccioná Premium a color o Eco en blanco y negro. Usá papel A4.
+
+Tenés 365 días desde la activación y hasta dos dispositivos. En el segundo equipo usá el mismo correo. La música se reproduce por separado. No se incluyen grabaciones ni suscripciones.`;
 if(['PC-MV27-PACK','PC-BMF27-PACK','PC-TP-PREMIUM'].includes(lic.product_code))return `¡Gracias por tu compra de ${name}!
 
 Tu código de activación es ${lic.license_key}
