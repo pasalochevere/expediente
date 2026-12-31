@@ -1,21 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta name="referrer" content="no-referrer"><script>
-/* PC-EASY-01C: capture purchase credential before loading external scripts. */
-(()=>{
- const h=location.hash.match(/^#(claim|code)=([A-Za-z0-9_-]{1,100})$/);
- const url=new URL(location.href);const q=url.searchParams.get('code');
- const validCode=v=>typeof v==='string'&&/^[A-Za-z0-9-]{8,100}$/.test(v);
- let kind=null,value=null;
- if(h?.[1]==='claim'&&/^[A-Za-z0-9_-]{43}$/.test(h[2])){kind='claim';value=h[2]}
- else if(h?.[1]==='code'&&validCode(h[2])){kind='code';value=h[2]}
- else if(!location.hash&&validCode(q)){kind='code';value=q}
- if(!kind)return;
- url.searchParams.delete('code');if(h)url.hash='';
- history.replaceState(null,'',url.pathname+url.search+url.hash);
- window.pcEasyInput={kind,value,until:Date.now()+30*60*1000};
- try{sessionStorage.setItem('pc_easy_input_v2',JSON.stringify(window.pcEasyInput));sessionStorage.removeItem('pc_easy_claim_v1')}catch{}
-})();
-</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PasaloChevere · Acceso personal</title>
 <style>
 :root{
@@ -274,7 +258,14 @@ body.pcV50PortalReady.pcV51Ready[data-pc-v5-view="library"] section#myGames{disp
 #pcTypes button:focus-visible{outline:3px solid white}
 #myGamesGrid .libraryGroup[hidden],.pcV51Ready #myGames>.catalog-title{display:none!important}
 #myGamesGrid .pcSmartMainActions .primary,.pcV51ContinueActions .pcV51Primary{white-space:normal!important;overflow-wrap:anywhere;min-width:0;height:auto}
-</style><script src="./biblioteca.js?v=tp06b"></script></head><body><div class="wrap">
+</style><script src="./biblioteca.js?v=tp06b"></script><style>
+#myGamesGrid article.card:is([data-product-code="PC-BMK-01"],[data-product-code="PC-BMK-02"],[data-product-code="PC-BMK-03"],[data-product-code="PC-BMK-PACK"]) .pcV4Cover{background: url("./kids-05d/portadas-05e.svg") var(--kids-pos) / 202% 202% no-repeat!important;height:auto!important;aspect-ratio:1.78!important;min-height:0!important;max-height:none!important;width:100%!important}
+#myGamesGrid article.card:is([data-product-code="PC-BMK-01"],[data-product-code="PC-BMK-02"],[data-product-code="PC-BMK-03"],[data-product-code="PC-BMK-PACK"]) .pcV4Cover::before,#myGamesGrid article.card:is([data-product-code="PC-BMK-01"],[data-product-code="PC-BMK-02"],[data-product-code="PC-BMK-03"],[data-product-code="PC-BMK-PACK"]) .pcV4Cover::after,#myGamesGrid article.card:is([data-product-code="PC-BMK-01"],[data-product-code="PC-BMK-02"],[data-product-code="PC-BMK-03"],[data-product-code="PC-BMK-PACK"]) .pcV4Cover .pcV4CoverMeta,#myGamesGrid article.card:is([data-product-code="PC-BMK-01"],[data-product-code="PC-BMK-02"],[data-product-code="PC-BMK-03"],[data-product-code="PC-BMK-PACK"]) .pcV4Cover .pcV4CoverIcon{display:none!important}
+#myGamesGrid article[data-product-code="PC-BMK-01"]{--kids-pos:.5% .5%}
+#myGamesGrid article[data-product-code="PC-BMK-02"]{--kids-pos:99.5% .5%}
+#myGamesGrid article[data-product-code="PC-BMK-03"]{--kids-pos:.5% 99.5%}
+#myGamesGrid article[data-product-code="PC-BMK-PACK"]{--kids-pos:99.5% 99.5%}
+</style></head><body><div class="wrap">
 <header class="top"><div class="brandwrap"><div class="seal"><span>PASALO<br>CHEVERE</span></div><div class="brand">PASALOCHEVERE<small>ACCESO PERSONAL · BIBLIOTECA DIGITAL</small></div></div><div class="pill">VIGENCIA SEGÚN TU ACCESO · HASTA 2 DISPOSITIVOS</div></header>
 
 <section class="hero">
@@ -758,6 +749,7 @@ async function openGame(code,url){
 }
 function licenseCategory(l){
  const code=String(l.product_code||'').toUpperCase(),name=String(l.product_name||'').toUpperCase();
+ if(/^PC-BMK-(01|02|03|PACK)$/.test(code))return {key:'packs',label:'PACKS'};
  if(code==='PC-TP-PREMIUM')return {key:'packs',label:'PACKS'};
  if(code==='PC-MV27-PACK')return {key:'mv27',label:'☀ MODO VERANO 2027'};
  if(/^(PC-BMF27-PACK$|BINGO-|MASK-|PSQ-(?!FACTORY)|RETOS-800-PDF$|EXP-001-PDF$)/.test(code))return {key:'printables',label:'▤ IMPRIMIBLES & DESCARGAS'};
@@ -780,6 +772,7 @@ function renderLicenses(list,target){
  g.innerHTML=order.filter(k=>groups[k]).map(k=>{
    const group=groups[k];
    const cards=group.items.map(l=>{
+     if(l.product_code==='PC-BMK-PACK')l={...l,product_name:'Bingo Musical Kids · Megapack (3 volúmenes)'};
      const active=l.status==='active'&&l.expires_at&&new Date(l.expires_at).getTime()>Date.now();
      const pending=!!l.can_activate;
      const hours=Number(l.duration_hours||8760);const duration=hours===8760?'12 MESES':hours===24?'1 DÍA':hours%24===0?`${hours/24} DÍAS`:`${hours} HORAS`;const date=l.expires_at?new Date(l.expires_at).toLocaleDateString('es-AR'):'Empieza al activar';
@@ -810,6 +803,10 @@ function renderLicenses(list,target){
      if(active&&!pending&&!quimeraPaused){
        const label=escapeHtml(pcLibrary.info(l.product_code).action);
        action=action.replace(/(<(?:a|button) [^>]*class="btn primary"[^>]*>)[^<]*/,(_,open)=>open+label);
+     }
+     if(active&&/^PC-BMK-(01|02|03|PACK)$/.test(l.product_code)){
+       const kidsUrl='./kids-05d/?sku='+encodeURIComponent(l.product_code);
+       action='<button type="button" class="btn primary" data-online="'+escapeHtml(l.product_code)+'" onclick="location.href=this.dataset.play" data-play="'+kidsUrl+'&amp;vista=jugar">JUGAR ONLINE</button><a class="btn" href="'+kidsUrl+'&amp;vista=pdf">DESCARGAR PDF</a>';
      }
      return '<article class="card" data-download="'+isPrintable+'" data-product-code="'+escapeHtml(l.product_code)+'" data-cat="'+licenseCategory(l).key+'" data-vr800="'+(isVr800?'true':'false')+'"><span class="status '+badgeClass+'">'+badge+'</span><h3>'+escapeHtml(l.product_code==='TORRE-MEGA'?'MEGA PACK VERDAD O RETO +800':isMPProduct(l.product_code)?'MODO PREVIA · Torre + 2 Ruletas':l.product_name)+'</h3><div class="accent">Código de acceso: <code>'+escapeHtml(code)+'</code></div><p>Vigencia: <b>'+duration+'</b><br>Vence: <b>'+date+'</b><br>Dispositivos registrados: <b>'+l.devices_used+' de '+l.device_limit+'</b>'+deviceManage+'</p>'+renderMPHistory(l)+'<div class="actions">'+action+'</div></article>';
    }).join('');
@@ -1000,7 +997,7 @@ function closeCategories(){
 
 sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')closeOnline();setTimeout(renderSession,0)});
 setTimeout(renderSession,100);setTimeout(loadCatalog,120);setTimeout(renderPaymentReturn,160);
-</script><script src="easy-access.candidate.js"></script><script id="pc-smartcards-v41a-js" src="./portal-smartcards-v41a.js?v=tp08"></script><script src="c002-rc.js?v=lib2"></script><script>
+</script><script id="pc-smartcards-v41a-js" src="./portal-smartcards-v41a.js?v=tp08"></script><script src="c002-rc.js?v=lib2"></script><script>
 /* MASK-NAV-20: el estado lo determina el catálogo privado, nunca este HTML. */
 (function(){
  const state=document.getElementById("navidad-mask-state"),note=document.getElementById("navidad-mask-note"),actions=document.getElementById("navidad-mask-actions");

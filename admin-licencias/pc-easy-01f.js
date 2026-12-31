@@ -13,7 +13,7 @@
   async function update(){
    const g=++generation,r=get();id=null;
    b.hidden=preview.hidden=true;b.style.display=preview.style.display='none';link.removeAttribute('href');
-   if(!r?.id||r.status!=='available'||archivedMap.has(r.id)||!box.getClientRects().length)return;
+   if(!r?.id||r.source!=='direct'||!r.order_ref?.endsWith(':PC-EASY-01F')||r.status!=='available'||archivedMap.has(r.id)||!box.getClientRects().length)return;
    try{const {data,error}=await invoke('can_issue',r.id);if(error||!data?.ok||g!==generation||get()?.id!==r.id)return;
     id=r.id;b.hidden=false;b.disabled=false;b.style.display='inline-flex'}catch{}
   }

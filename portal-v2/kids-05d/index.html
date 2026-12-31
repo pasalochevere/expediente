@@ -272,6 +272,12 @@ iframe{border:0;width:100%;flex:1;min-height:0;background:white}
 'use strict';
 const SUPABASE_URL='https://fzbndgfnqxcacsvlitui.supabase.co';
 const SUPABASE_KEY='sb_publishable_bJ91vnQUWHfFqWRO99fFkQ_dh0icDxo';
+const kidsQuery=new URLSearchParams(location.search),librarySku=kidsQuery.get('sku');
+const commercial=kidsQuery.has('sku');
+const validSku=/^PC-BMK-(01|02|03|PACK)$/.test(librarySku||'');
+let initialView=kidsQuery.get('vista');
+if(commercial)elCards();
+function elCards(){document.getElementById('cards').style.cssText='grid-template-columns:minmax(0,410px);justify-content:center'}
 const DEVICE_KEY='pc_device_id';
 function deviceId(){let v=localStorage.getItem(DEVICE_KEY);if(!v){v=(crypto.randomUUID?crypto.randomUUID():'dev_'+Date.now()+'_'+Math.random().toString(36).slice(2));localStorage.setItem(DEVICE_KEY,v)}return v}
 const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,detectSessionInUrl:false,autoRefreshToken:true}});
@@ -306,7 +312,8 @@ function show(html,sku){
  timer=setInterval(async()=>{try{await call(sku?'vigencia':'lista',sku)}catch{if(f.isConnected){closeView();notice('La sesión o el acceso venció. Volvé a ingresar.')}}},45000)
 }
 async function call(action,sku='',code='',pdf=''){
- const {data,error}=await client.rpc('pc_bmk27_05d',{p_accion:action,p_equipo:deviceId(),p_sku:sku,p_codigo:code,p_pdf:pdf});
+ if(commercial&&(!validSku||(sku&&sku!==librarySku)))throw Error('Volvé a Mi biblioteca y elegí tu juego.');
+ const {data,error}=await client.rpc(commercial?'pc_bmk27_library':'pc_bmk27_05d',{p_accion:action,p_equipo:deviceId(),p_sku:commercial?librarySku:sku,p_codigo:code,p_pdf:pdf});
  if(error)throw Error(/Límite de dispositivos|Código incorrecto|Archivo incompleto|Licencia no disponible|Equipo sin registrar/.test(error.message)?error.message:'Ingresá con la cuenta habilitada en el portal y luego pulsá Actualizar biblioteca.');
  return data
 }
@@ -324,7 +331,7 @@ async function refresh(){
  el('cards').replaceChildren();el('proof').hidden=true;el('login').hidden=false;
  const {data:{session}}=await client.auth.getSession();
  if(!session)throw Error('Iniciá sesión en el portal en este mismo navegador. Después volvé a esta pestaña y pulsá Actualizar biblioteca.');
- const items=await call('lista');el('proof').hidden=location.hash!=='#interno';el('login').hidden=true;
+ const items=await call('lista');el('proof').hidden=commercial||location.hash!=='#interno';el('login').hidden=true;
  notice(items.length?'':'Todavía no hay juegos en tu biblioteca.');
  for(let x of items){
   const sku=x.sku,v=Number(sku.slice(-1))||0,active=x.estado==='active',card=document.createElement('article');
@@ -359,7 +366,12 @@ async function refresh(){
   const info=add('details','');
   info.innerHTML='<summary>Ver detalles <svg aria-hidden="true" viewBox="0 0 24 24"><path fill="none" d="M6 9l6 6 6-6"/></svg></summary><p></p>';
   info.lastChild.textContent=['Los tres bingos juntos para elegir en cada partida.','Canciones de siempre para cantar en familia.','Ritmos pop y K-Pop para bailar con amigos.','Un viaje por las canciones del cine y la fantasía.'][v]+' 365 días desde la activación. Dispositivos registrados: '+x.equipos+' de 2.';
-  el('cards').append(card)
+  el('cards').append(card);
+  if(commercial&&active&&x.aqui&&initialView){
+   const view=initialView;initialView=null;
+   if(view==='pdf')card.querySelector('select')?.focus();
+   if(view==='jugar'){const game=await call('jugar',sku);show(decode(game.contenido),sku);notice('Partida abierta.')}
+  }
  }
 }
 el('proof').onclick=()=>job(async()=>{

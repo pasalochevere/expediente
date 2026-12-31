@@ -28,7 +28,7 @@ async function session(){
  if(busy||!entry?.email)return;
  if(!valid())return invalid();
  const current=entry.email,{data:{session:s}}=await sb.auth.getSession();
- if(!entry||busy||current!==entry.email)return;
+ if(!entry||busy||current!==entry.email||!valid())return;
  const verified=s?.user?.email?.toLowerCase()===current&&s.user.email_confirmed_at&&s.user.last_sign_in_at!==entry.before;
  if(!verified){waitMail();return}
  $('title').textContent='Confirmá tu cuenta';$('step').textContent='PASO 3 DE 3';$('note').textContent='Tu compra quedará vinculada a '+current+'.';$('confirm').hidden=false;$('change').hidden=false;
