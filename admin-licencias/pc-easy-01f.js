@@ -1,5 +1,7 @@
-/* PC-EASY-01G.1 · Una venta revisada. */
+/* PC-EASY-01G.1 · Reservas por licencia. */
 (()=>{
+const classics=["BINGO-CACH-30","BINGO-HIT-30","BINGO-ROCK-30","BINGO-2000-30","BINGO-URB-30"];
+
  const invoke=(action,id)=>sb.functions.invoke('pc-easy01f',{body:{action,license_id:id,sale_verified:action==='issue'}});
  function mount(anchor,owner,get){
   const base=$(anchor),box=$(owner);
@@ -15,7 +17,7 @@
   async function update(){
    const g=++generation,r=get();id=null;reset();
    b.hidden=preview.hidden=true;b.style.display=preview.style.display='none';link.removeAttribute('href');
-   if(!r?.id||r.source!=='mercadolibre'||r.product_code!=='BINGO-CACH-30'||!/^ML:BINGO-CACH-30:[0-9]{16}$/.test(r.order_ref)||!r.owner_email||r.status!=='available'||archivedMap.has(r.id)||!box.getClientRects().length)return;
+   if(!r?.id||r.source!=='mercadolibre'||!classics.includes(r.product_code)||!new RegExp('^ML:'+r.product_code+':[0-9]{16}$').test(r.order_ref)||!r.owner_email||r.status!=='available'||archivedMap.has(r.id)||!box.getClientRects().length)return;
    try{const {data,error}=await invoke('can_issue',r.id);if(error||!data?.ok||g!==generation||get()?.id!==r.id)return;
     id=r.id;b.hidden=false;b.disabled=false;b.style.display='inline-flex'}catch{}
   }
@@ -34,7 +36,7 @@
   };
   copy.onclick=async()=>{
    if(!id||id!==get()?.id||!link.hasAttribute('href'))return;
-   await copyText('¡Gracias por elegir PasaloChévere! Abrí tu enlace personal en tu navegador habitual, ingresá tu correo y confirmalo desde tu bandeja de entrada. Volvé a la primera pestaña y tocá Activar mi compra. El enlace vence en 7 días. No lo compartas.\n'+link.href);
+   await copyText('¡Gracias por elegir PasaloChévere! Abrí tu enlace personal en tu navegador habitual, ingresá tu correo y confirmalo desde tu bandeja de entrada. Volvé a la primera pestaña. Tu compra se activa automáticamente al confirmar el correo en el mismo navegador. El enlace vence en 7 días. No lo compartas.\n'+link.href);
    copy.textContent='Mensaje copiado';setTimeout(()=>copy.textContent='Copiar mensaje',2000);
   };
   const obs=new MutationObserver(()=>queueMicrotask(update));
