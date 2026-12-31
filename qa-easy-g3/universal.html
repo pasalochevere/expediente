@@ -1,0 +1,57 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Easy · Verificación interna</title>
+<style>body{background:#102038;color:#e0f3ff;font:16px system-ui;margin:5% auto;padding:16px;max-width:900px}button{font:inherit;background:#5de5ca;border:0;padding:12px;border-radius:12px}pre{font:15px/1.6 monospace;white-space:pre-wrap}</style>
+<h1>Easy · Verificación interna</h1><p>Licencias aisladas de la cuenta de prueba. Sin emisión comercial ni envío de correo.</p><button id="start">Verificar licencias internas y entregas</button><pre id="log"></pre>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const sb=supabase.createClient('https://fzbndgfnqxcacsvlitui.supabase.co','sb_publishable_bJ91vnQUWHfFqWRO99fFkQ_dh0icDxo',{auth:{detectSessionInUrl:false}});
+const out=document.querySelector('pre'),btn=document.querySelector('button'),say=t=>out.textContent+=t+'\n';
+async function api(body){
+ const {data,error}=await sb.functions.invoke('pc-easy-g3-qa',{body});
+ if(error||!data?.ok){let msg;try{msg=(await error.context.json()).error}catch{} throw Error(body.action+' '+(msg||error?.message||'rechazado'))}
+ return data
+}
+const device_id=localStorage.getItem('pc_device_id')||crypto.randomUUID();
+async function groups(items,f,n=4){
+ const rest=[...items];await Promise.all(Array.from({length:n},async()=>{while(rest.length){let x=rest.shift();try{await f(x)}catch(e){say('ERROR '+x.product_code+' '+e.message)}}}))
+}
+async function check(p){
+ const sku=p.product_code;
+ if(!p.device_ready||!p.files.length)throw Error('entrega no autorizada');
+ for(const a of p.files){
+  if(!/\.(zip|pdf)$/i.test(a.file_name))throw Error('extensión');
+  let d=await api({action:'request_download',asset_id:a.id,license_id:p.license_id,device_id});
+  let blob=d.content_b64?new Blob([Uint8Array.from(atob(d.content_b64),c=>c.charCodeAt(0))]):await (await fetch(d.url,{cache:'no-store'})).blob();
+  let ok=blob.size===Number(a.file_size)&&(/\.pdf$/i.test(a.file_name)?(await blob.slice(0,5).text()==='%PDF-'&&(await blob.slice(-2048).text()).includes('%%EOF')):(await blob.slice(0,2).text()==='PK'&&(await blob.slice(-128).text()).includes('PK')));
+  await api({action:'download_result',attempt_id:d.attempt_id,success:ok});if(!ok)throw Error('integridad');
+ }
+ say('ARCHIVOS '+sku+' '+p.files.length)
+}
+btn.onclick=async()=>{btn.disabled=true;out.textContent='';
+try{
+ const library=async()=>(await api({action:'me',view:'library'})).licenses;
+ let ls=await library();if(!ls.length||ls.some(l=>l.product_code.startsWith('BINGO-')))throw Error('Cuenta de prueba requerida');
+ say('Internas '+ls.length);
+ await groups(ls.filter(l=>l.can_activate),async l=>{await api({action:'activate_owned',product_code:l.product_code,device_id,device_label:'Chrome QA Universal'})});
+ ls=await library();
+ const files=(await api({action:'me',device_id})).products;
+ await groups(ls,async l=>{
+ let sku=l.product_code;
+ if(l.status!=='active'||l.devices_used!==1||l.device_limit!==2||Date.parse(l.expires_at)-Date.parse(l.activated_at)!==31536000000)throw Error('vigencia o dispositivo');
+ let file=files.find(p=>p.product_code===sku);
+ if(!file){
+   await api({action:'register_device',activation_code:l.activation_code,device_id,device_label:'Chrome QA Universal'});
+   let url=new URL(l.game_url,location.href);
+   if(url.origin!==location.origin||!url.pathname.startsWith('/expediente/')||url.pathname.endsWith('/descargas/'))throw Error('ruta');
+   url.search='';url.hash='';
+   let r=await fetch(url,{cache:'no-store'});if(!r.ok||!(await r.text()).match(/<script/i))throw Error('aplicación');
+   say('APP '+sku+' '+url.pathname);return
+ }
+ if(sku.startsWith('PC-')){
+  const game=await api({action:'play_online',product_code:sku,device_id,activation_code:l.activation_code});
+  if(!(game.remaining>0&&(game.game?.songs?.length===36||game.view?.length>5000)))throw Error('juego');
+  say('JUEGO '+sku);
+ }
+ await check(file)
+ },3);
+ say('FIN')
+}catch(e){say('ERROR '+e.message)}finally{btn.disabled=false}};
+</script></html>
