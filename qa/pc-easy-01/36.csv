@@ -1,0 +1,37 @@
+producto,modalidad,archivos_activos,tamano_coincidente,pendientes_01E,control_previo,habilitacion_general
+BINGO-2000-30,download,2,2,0,comprobar entrega antes de habilitar,NO
+BINGO-CACH-30,download,2,2,8,piloto por correo verificado,NO
+BINGO-HIT-30,download,2,2,6,comprobar entrega antes de habilitar,NO
+BINGO-ROCK-30,download,2,2,0,comprobar entrega antes de habilitar,NO
+BINGO-URB-30,download,2,2,0,comprobar entrega antes de habilitar,NO
+DI-TRILOGIA,app,0,0,0,validar ruta propia,NO
+EXP-001,app,0,0,0,validar ruta propia,NO
+EXP-001-PDF,download,0,0,0,revisar entrega sin archivos registrados,NO
+EXP-002,app,0,0,0,validar ruta propia,NO
+FUT-AMERICA,app,0,0,0,validar ruta propia,NO
+MASK-HAL-ADULT-20,download,5,5,0,comprobar entrega antes de habilitar,NO
+MASK-NAV-20,download,5,5,0,comprobar entrega antes de habilitar,NO
+MON-001,app,0,0,0,validar ruta propia,NO
+MONSTER-001,app,0,0,6,validar ruta propia,NO
+MP-001,app,0,0,4,validar ruta propia,NO
+PC-BMF27-PACK,download,5,4,0,contrastar HTML servido y catalogado,NO
+PC-MV27-PACK,download,7,6,1,contrastar HTML servido y catalogado,NO
+PC-TP-PREMIUM,mixed,3,2,0,contrastar HTML servido y catalogado,NO
+PSQ-ANIMALES-20,download,0,0,0,revisar entrega sin archivos registrados,NO
+PSQ-BUTTER-20,download,2,2,0,comprobar entrega antes de habilitar,NO
+PSQ-DULCES-20,download,0,0,0,revisar entrega sin archivos registrados,NO
+PSQ-FACTORY,app,0,0,6,validar ruta propia,NO
+PSQ-MAGIA-20,download,0,0,1,revisar entrega sin archivos registrados,NO
+PSQ-MEGA-60,download,0,0,0,revisar entrega sin archivos registrados,NO
+PSQ-NAV-20,download,2,2,0,comprobar entrega antes de habilitar,NO
+QMR-001,app,0,0,0,validar ruta propia,NO
+RETOS-800-PDF,download,0,0,0,revisar entrega sin archivos registrados,NO
+RUNAS-24,app,0,0,0,validar ruta propia,NO
+T5XL-001,app,0,0,8,validar ruta propia,NO
+TAROT-78,app,0,0,0,validar ruta propia,NO
+TBR-001,app,0,0,6,validar ruta propia,NO
+TK-MAT-79,app,0,0,0,validar ruta propia,NO
+TK-MAT-79-DIG,app,0,0,0,validar ruta propia,NO
+TK-MAT-79-PHY,app,0,0,0,validar ruta propia,NO
+TORRE-MEGA,app,0,0,0,validar ruta propia,NO
+VINC-001,app,0,0,10,validar ruta propia,NO

@@ -1,0 +1,59 @@
+<!doctype html><html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>Activá tu compra · PasaloChévere</title>
+<script>
+(()=>{const m=location.hash.match(/^#claim=([A-Za-z0-9_-]{43})$/);
+if(location.hash){history.replaceState(null,'',location.pathname);sessionStorage.removeItem('pc01f');if(m)sessionStorage.setItem('pc01f',JSON.stringify({token:m[1],until:Date.now()+1800000}))}})();
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(circle at 15% 5%,#422838,transparent 55%),#100e13;color:#fff8ee;font:17px/1.5 system-ui;padding:clamp(18px,5vw,54px)}main{max-width:490px;margin:0 auto}header{font-weight:800;letter-spacing:-1px;font-size:24px;padding:16px 0 30px}header b,small{color:#ffcd73}section{padding:clamp(21px,6vw,38px);border-radius:25px;background:#231e24;border:1px solid #554049}h1{font-size:clamp(30px,7vw,40px);line-height:1.05;margin:16px 0;letter-spacing:-1px}p{color:#e3d8dc;overflow-wrap:anywhere}label,small{font-weight:700;font-size:14px}input,button,a{display:block;width:100%;padding:16px;border-radius:14px;font:inherit;margin-top:12px}input{background:#130f16;border:1px solid #927a82;color:white}button,a{border:0;background:#ffcd73;color:#2a1923;font-weight:750;text-decoration:none;text-align:center;cursor:pointer}button:disabled{opacity:.55}button.alt{background:transparent;color:#eddcdc;border:1px solid #735966}#error{color:#ffb7a6}[hidden]{display:none!important}
+</style></head><body><main><header>Pasalo<b>Chévere</b></header><section>
+<small id="step">ACCESO PERSONAL</small><h1 id="title">Activá tu compra</h1><p id="note">Usá el correo con el que querés guardar tu compra. Te enviaremos un enlace para confirmar que es tuyo.</p>
+<form id="form" hidden><label for="email">Tu correo electrónico</label><input type="email" id="email" required autocomplete="email" placeholder="nombre@ejemplo.com"><button id="send">Enviar enlace a mi correo</button></form>
+<button id="confirm" hidden>Activar mi compra</button><button id="change" class="alt" hidden>Usar otro correo</button>
+<p id="error" role="alert"></p><a hidden id="go" href="../portal-v2/#myGames">Ir a Mi biblioteca</a></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+const sb=supabase.createClient('https://fzbndgfnqxcacsvlitui.supabase.co','sb_publishable_bJ91vnQUWHfFqWRO99fFkQ_dh0icDxo',{auth:{detectSessionInUrl:false}});
+let entry=JSON.parse(sessionStorage.getItem('pc01f')||'null'),busy=false;
+const valid=()=>entry?.until>Date.now();
+const save=()=>sessionStorage.setItem('pc01f',JSON.stringify(entry));
+const stop=()=>{entry=null;sessionStorage.removeItem('pc01f')};
+function invalid(){stop();$('form').hidden=$('confirm').hidden=$('change').hidden=true;$('title').textContent='Volvé a abrir tu enlace';$('note').textContent='Usá el enlace personal que recibiste con tu compra. Si ya la activaste, entrá a tu biblioteca.';$('go').hidden=false}
+function reset(){delete entry.email;delete entry.before;save();$('form').hidden=false;$('send').disabled=false;$('change').hidden=$('confirm').hidden=true;$('title').textContent='Activá tu compra';$('step').textContent='PASO 1 DE 3';$('note').textContent='Te enviaremos un enlace a tu correo. No necesitás contraseña.';$('error').textContent=''}
+function waitMail(){$('form').hidden=$('confirm').hidden=true;$('change').hidden=false;$('step').textContent='PASO 2 DE 3';$('title').textContent='Revisá tu correo';$('note').textContent='Abrí el enlace enviado a '+entry.email+' en este mismo navegador. Luego volvé a esta pestaña. Si no lo ves, revisá Spam.'}
+async function session(){
+ if(busy||!entry?.email)return;
+ if(!valid())return invalid();
+ const current=entry.email,{data:{session:s}}=await sb.auth.getSession();
+ if(!entry||busy||current!==entry.email||!valid())return;
+ const verified=s?.user?.email?.toLowerCase()===current&&s.user.email_confirmed_at&&s.user.last_sign_in_at!==entry.before;
+ if(!verified){waitMail();return}
+ $('title').textContent='Confirmá tu cuenta';$('step').textContent='PASO 3 DE 3';$('note').textContent='Tu compra quedará vinculada a '+current+'.';$('confirm').hidden=false;$('change').hidden=false;
+}
+$('form').onsubmit=async e=>{
+ e.preventDefault();if(!valid())return invalid();if(busy)return;busy=true;$('send').disabled=true;$('error').textContent='';
+ try{const email=$('email').value.trim().toLowerCase(),before=(await sb.auth.getSession()).data.session?.user?.last_sign_in_at||null;
+ const {data,error}=await sb.functions.invoke('pc-easy01f',{body:{action:'mail',email,token:entry.token}});
+ if(error||!data?.ok)throw Error();entry.email=email;entry.before=before;save();waitMail()
+ }catch{$('error').textContent='No pudimos enviar el correo. Revisá el enlace y la dirección. Si ya lo solicitaste, esperá un minuto antes de reintentar.'}
+ finally{busy=false;$('send').disabled=false}
+};
+$('change').onclick=()=>{if(!busy&&valid())reset()};
+$('confirm').onclick=async()=>{
+ if(!valid())return invalid();if(busy)return;busy=true;$('confirm').disabled=$('change').disabled=true;
+ try{
+ const {data:{session:s}}=await sb.auth.getSession();if(!s||s.user.email?.toLowerCase()!==entry.email)throw Error();
+ let device=localStorage.getItem('pc_device_id')||crypto.randomUUID();localStorage.setItem('pc_device_id',device);
+ const {data,error}=await sb.functions.invoke('pc-easy01f',{headers:{Authorization:'Bearer '+s.access_token},body:{action:'redeem',token:entry.token,device_id:device,label:navigator.platform}});
+ if(error||!data?.ok)throw Error();
+ stop();$('title').textContent='¡Tu compra está activa!';$('step').textContent='LISTO';$('note').textContent='Acceso hasta el '+new Date(data.license.expires_at).toLocaleDateString('es-AR')+'. Guardá tu correo para volver a entrar.';$('confirm').hidden=$('change').hidden=true;$('go').hidden=false;$('error').textContent='';
+ }catch{$('error').textContent='No se pudo activar. Revisá tu cuenta o entrá a Mi biblioteca si ya usaste el enlace.';$('go').hidden=false}
+ finally{busy=false;$('confirm').disabled=$('change').disabled=false}
+};
+if(!valid())invalid();else if(entry.email){waitMail();session()}else reset();
+sb.auth.onAuthStateChange(()=>setTimeout(session,0));window.addEventListener('focus',session);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)session()});
+</script></body></html>

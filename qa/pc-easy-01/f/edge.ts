@@ -24,8 +24,8 @@ Deno.serve(async req=>{
    const mail=String(body.email||"").trim().toLowerCase();
    if(mail.length>254||!/^\S+@\S+\.\S+$/.test(mail))return invalid();
    const {data:yes,error}=await admin.rpc("pc_easy01f_mail",{p_hash:digest,p_mail:mail});
-   if(error||!yes)return invalid();
-   const {error:send}=await createClient(url,anon,opts).auth.signInWithOtp({email:mail,options:{emailRedirectTo:origin+"/expediente/portal-v2/",shouldCreateUser:Deno.env.get("PC_EASY_ALLOW_SIGNUP")==="true"}});
+   if(error||yes!==true)return invalid();
+   const {error:send}=await createClient(url,anon,opts).auth.signInWithOtp({email:mail,options:{emailRedirectTo:origin+"/expediente/portal-v2/",shouldCreateUser:true}});
    if(send)return out(send.status===429?429:400,{ok:false});
    return out(200,{ok:true});
   }
