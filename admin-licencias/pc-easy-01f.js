@@ -9,9 +9,11 @@
   b.textContent='Generar enlace por correo';copy.textContent='Copiar mensaje';link.textContent='Abrir enlace de prueba';link.target='_blank';link.rel='noopener noreferrer';
   b.hidden=preview.hidden=true;b.style.display=preview.style.display='none';
   preview.append(link,copy);base.after(b,preview);
-  let generation=0,id=null;
+  const hint=document.createElement('p');b.before(hint);hint.hidden=true;
+  let generation=0,id=null,armed=false;
+  function reset(){armed=false;hint.hidden=true;b.textContent='Generar enlace por correo'}
   async function update(){
-   const g=++generation,r=get();id=null;
+   const g=++generation,r=get();id=null;reset();
    b.hidden=preview.hidden=true;b.style.display=preview.style.display='none';link.removeAttribute('href');
    if(!r?.id||r.source!=='direct'||!r.order_ref?.endsWith(':PC-EASY-01F')||r.status!=='available'||archivedMap.has(r.id)||!box.getClientRects().length)return;
    try{const {data,error}=await invoke('can_issue',r.id);if(error||!data?.ok||g!==generation||get()?.id!==r.id)return;
@@ -19,14 +21,16 @@
   }
   b.onclick=async()=>{
    const current=id,g=generation;
-   if(!current||current!==get()?.id||!confirm('¿Verificaste la referencia y el destinatario? Este enlace reemplaza al anterior y vence en 7 días. No se enviará ningún mensaje.'))return;
+   if(!current||current!==get()?.id||b.disabled)return;
+   if(!armed){armed=true;hint.hidden=false;hint.textContent='Revisá '+get().order_ref+' · '+get().owner_email+'. Se reemplazará el enlace anterior. Vence en 7 días. No se envía ningún mensaje.';b.textContent='Confirmar emisión';setTimeout(()=>{if(generation===g&&armed)reset()},60000);return}
+   reset();
    b.disabled=true;preview.hidden=true;preview.style.display='none';link.removeAttribute('href');
    try{
     const {data,error}=await invoke('issue',current);
     if(g!==generation||current!==get()?.id)return;
     if(error||!data?.ok||!/^https:\/\/pasalochevere\.github\.io\/expediente\/activar\/#claim=[A-Za-z0-9_-]{43}$/.test(data.url))throw Error();
     link.href=data.url;preview.hidden=false;preview.style.display='flex';preview.style.gap='10px';preview.style.flexWrap='wrap';
-   }catch{alert('No se generó el enlace. Revisá la licencia antes de reintentar.')}finally{b.disabled=false}
+   }catch{hint.hidden=false;hint.textContent='No se generó el enlace. Revisá la licencia antes de reintentar.'}finally{b.disabled=false}
   };
   copy.onclick=async()=>{
    if(!id||id!==get()?.id||!link.hasAttribute('href'))return;
