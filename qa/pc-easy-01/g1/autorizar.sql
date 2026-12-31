@@ -1,6 +1,6 @@
 -- Ejecutar solo tras GAS y con comprobación privada del comprador, pago y canal.
 -- psql -v venta=... -v correo=... -f autorizar.sql (usar entrada segura, sin historial)
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 begin;
 select set_config('easy.venta', :'venta', true) is not null,
        set_config('easy.correo', lower(trim(:'correo')), true) is not null;
