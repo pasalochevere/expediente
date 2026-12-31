@@ -3,6 +3,7 @@
 <h1>Easy · Verificación interna</h1><p>Licencias aisladas de la cuenta de prueba. Sin emisión comercial ni envío de correo.</p><button id="start">Verificar licencias internas y entregas</button><pre id="log"></pre>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sb=supabase.createClient('https://fzbndgfnqxcacsvlitui.supabase.co','sb_publishable_bJ91vnQUWHfFqWRO99fFkQ_dh0icDxo',{auth:{detectSessionInUrl:false}});
+const target=new URLSearchParams(location.search).get('sku');
 const out=document.querySelector('pre'),btn=document.querySelector('button'),say=t=>out.textContent+=t+'\n';
 async function api(body){
  const {data,error}=await sb.functions.invoke('pc-easy-g3-qa',{body});
@@ -27,8 +28,8 @@ async function check(p){
 }
 btn.onclick=async()=>{btn.disabled=true;out.textContent='';
 try{
- const library=async()=>(await api({action:'me',view:'library'})).licenses;
- let ls=await library();if(!ls.length||ls.some(l=>l.product_code.startsWith('BINGO-')))throw Error('Cuenta de prueba requerida');
+ const library=async()=>(await api({action:'me',view:'library'})).licenses.filter(x=>!target||target===x.product_code);
+ let ls=await library();if(!ls.length||ls.some(l=>l.easy_adapter==='classic'||!l.easy_mode))throw Error('Cuenta de prueba requerida');
  say('Internas '+ls.length);
  await groups(ls.filter(l=>l.can_activate),async l=>{await api({action:'activate_owned',product_code:l.product_code,device_id,device_label:'Chrome QA Universal'})});
  ls=await library();
@@ -37,15 +38,16 @@ try{
  let sku=l.product_code;
  if(l.status!=='active'||l.devices_used!==1||l.device_limit!==2||Date.parse(l.expires_at)-Date.parse(l.activated_at)!==31536000000)throw Error('vigencia o dispositivo');
  let file=files.find(p=>p.product_code===sku);
- if(!file){
+ if(l.easy_mode==='app'||(l.easy_mode==='mixed'&&l.easy_adapter==='standard')){
    await api({action:'register_device',activation_code:l.activation_code,device_id,device_label:'Chrome QA Universal'});
    let url=new URL(l.game_url,location.href);
    if(url.origin!==location.origin||!url.pathname.startsWith('/expediente/')||url.pathname.endsWith('/descargas/'))throw Error('ruta');
    url.search='';url.hash='';
    let r=await fetch(url,{cache:'no-store'});if(!r.ok||!(await r.text()).match(/<script/i))throw Error('aplicación');
-   say('APP '+sku+' '+url.pathname);return
+   say('APP '+sku+' '+url.pathname);if(l.easy_mode==='app')return
  }
- if(sku.startsWith('PC-')){
+ if(!file)throw Error('faltan descargas');
+ if(l.easy_adapter==='protected'){
   const game=await api({action:'play_online',product_code:sku,device_id,activation_code:l.activation_code});
   if(!(game.remaining>0&&(game.game?.songs?.length===36||game.view?.length>5000)))throw Error('juego');
   say('JUEGO '+sku);
