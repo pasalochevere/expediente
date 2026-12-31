@@ -1,0 +1,51 @@
+--- a/pasalochevere-access/index.ts
++++ b/pasalochevere-access/index.ts
+@@ -73,4 +73,15 @@
+     const email=String(user.email).trim().toLowerCase();
+-    const ownedLicenseByActivation=async(activationRaw:string)=>{const activation=norm(activationRaw); if(!activation) throw new Error("Acceso inválido.");const {data:lic,error:le}=await admin.from("exp_licenses").select("*").eq("activation_code",activation).maybeSingle();if(le) throw le;if(!lic) return null;const owned=lic.activated_by_user_id===user.id || String(lic.owner_email||"").trim().toLowerCase()===email;return owned?lic:null;};
++    const ownedLicenseByActivation=async(activationRaw:string)=>{const activation=norm(activationRaw); if(!activation) throw new Error("Acceso inválido.");const {data:lic,error:le}=await admin.from("exp_licenses").select("*").eq("activation_code",activation).maybeSingle();if(le) throw le;if(!lic) return null;if(lic.product_code==="BINGO-CACH-30"&&(lic.archived_at||lic.activated_by_user_id!==user.id||!user.email_confirmed_at))return null;const owned=lic.activated_by_user_id===user.id || String(lic.owner_email||"").trim().toLowerCase()===email;return owned?lic:null;};
++    const cach="BINGO-CACH-30";
++    const transact=async(lic:any,mode:string,proof:string|null,target:string|null=null)=>{
++      if(!user.email_confirmed_at||!deviceId)throw Error("Verificá tu correo y dispositivo.");
++      const {data,error}=await admin.rpc("pc_cach_access",{
++       p_id:lic.id,p_uid:user.id,p_mail:email,p_mode:mode,p_proof:proof,p_target:target,
++       p_device:deviceId,p_label:label,p_code:lic.activation_code||await uniqueActivation(admin)
++      });
++      if(error||!data)throw Error(error?.message?.includes("Límite")?"Límite de dispositivos alcanzado.":"Revisá titularidad, dispositivo y vigencia.");
++      return data;
++    };
+     const registerDevice=async(lic:any)=>{
++      if(lic.product_code===cach)return transact(lic,"device",norm(body.activation_code));
+       if(/^PC-BMK-(01|02|03|PACK)$/.test(lic.product_code)){
+@@ -90,2 +101,4 @@
+     const finishActivation=async(lic:any)=>{
++      if(lic.product_code===cach)return action==="activate_owned"||lic.source==="master_test"&&lic.owner_email===email
++        ?transact(lic,"owned",null):transact(lic,"purchase",norm(body.purchase_code));
+       if(/^PC-BMK-(01|02|03|PACK)$/.test(lic.product_code)){
+@@ -121,3 +134,3 @@
+     if(action==="list_devices"){const lic=await ownedLicenseByActivation(body.activation_code); if(!lic) return json({ok:false,error:"Acceso no encontrado para esta cuenta."},404);const {data:devices,error:de}=await admin.from("pc_license_devices").select("id,device_id,label,first_seen_at,last_seen_at").eq("license_id",lic.id).order("last_seen_at",{ascending:false}); if(de) throw de;return json({ok:true,activation_code:lic.activation_code,device_limit:Number(lic.device_limit||2),devices:(devices||[]).map((d:any)=>({id:d.id,device_id:d.device_id,label:d.label||"Dispositivo",first_seen_at:d.first_seen_at,last_seen_at:d.last_seen_at,is_current:!!deviceId&&d.device_id===deviceId}))});}
+-    if(action==="release_device"){const lic=await ownedLicenseByActivation(body.activation_code); if(!lic) return json({ok:false,error:"Acceso no encontrado para esta cuenta."},404);const target=String(body.release_device_id||"").trim(); if(!target) throw new Error("Dispositivo inválido.");if(deviceId && target===deviceId) return json({ok:false,error:"Este es el dispositivo que estás usando ahora. Liberá otro dispositivo."},409);const {data:dev,error:ge}=await admin.from("pc_license_devices").select("id").eq("license_id",lic.id).eq("device_id",target).maybeSingle(); if(ge) throw ge; if(!dev) return json({ok:false,error:"Ese dispositivo ya no está registrado."},404);const {error:del}=await admin.from("pc_license_devices").delete().eq("id",dev.id); if(del) throw del;const {count}=await admin.from("pc_license_devices").select("id",{count:"exact",head:true}).eq("license_id",lic.id); return json({ok:true,devices_used:Number(count||0),device_limit:Number(lic.device_limit||2)});}
++    if(action==="release_device"){const lic=await ownedLicenseByActivation(body.activation_code); if(!lic) return json({ok:false,error:"Acceso no encontrado para esta cuenta."},404);const target=String(body.release_device_id||"").trim(); if(!target) throw new Error("Dispositivo inválido.");if(deviceId && target===deviceId) return json({ok:false,error:"Este es el dispositivo que estás usando ahora. Liberá otro dispositivo."},409);if(lic.product_code===cach)return json(await transact(lic,"release",norm(body.activation_code),target));const {data:dev,error:ge}=await admin.from("pc_license_devices").select("id").eq("license_id",lic.id).eq("device_id",target).maybeSingle(); if(ge) throw ge; if(!dev) return json({ok:false,error:"Ese dispositivo ya no está registrado."},404);const {error:del}=await admin.from("pc_license_devices").delete().eq("id",dev.id); if(del) throw del;const {count}=await admin.from("pc_license_devices").select("id",{count:"exact",head:true}).eq("license_id",lic.id); return json({ok:true,devices_used:Number(count||0),device_limit:Number(lic.device_limit||2)});}
+     if(action==="me"){
+@@ -125,3 +138,3 @@
+       const map=new Map<string,any>(); for(const lic of [...(byUser??[]),...(byEmail??[])]) map.set(lic.id,lic); const licenses=[...map.values()].sort((a,b)=>new Date(b.created_at).getTime()-new Date(a.created_at).getTime()),rows=[];
+-      for(const lic of licenses){if(lic.product_code==="MASTER-ALL")continue;let status=lic.status;if(lic.expires_at&&new Date(lic.expires_at).getTime()<=Date.now())status="expired";const {count}=await admin.from("pc_license_devices").select("id",{count:"exact",head:true}).eq("license_id",lic.id);rows.push({...publicLicense(lic),status,devices_used:Number(count||0),can_activate:status==="available"&&String(lic.owner_email||"").toLowerCase()===email})}
++      for(const lic of licenses){if(lic.product_code===cach&&(lic.archived_at||!user.email_confirmed_at||(lic.activated_by_user_id&&lic.activated_by_user_id!==user.id)))continue;if(lic.product_code==="MASTER-ALL")continue;let status=lic.status;if(lic.expires_at&&new Date(lic.expires_at).getTime()<=Date.now())status="expired";const {count}=await admin.from("pc_license_devices").select("id",{count:"exact",head:true}).eq("license_id",lic.id);rows.push({...publicLicense(lic),status,devices_used:Number(count||0),can_activate:status==="available"&&String(lic.owner_email||"").toLowerCase()===email})}
+       return json({ok:true,email,licenses:rows});
+--- a/pasalochevere-digital-delivery/index.ts
++++ b/pasalochevere-digital-delivery/index.ts
+@@ -290,2 +290,7 @@
+    if(privateGame(a)||(String(a.object_path).startsWith(mvSku+"/")&&lic.product_code!==mvSku))return fail("Este juego se abre desde Mis juegos.",403);
++   if(lic.product_code==="BINGO-CACH-30"){
++    if(!["BINGO-CACH-30_BN_V4_1.pdf","BINGO-CACH-30_COLOR_V4_1.pdf"].includes(a.file_name)||a.mime_type!=="application/pdf")return fail("Archivo no autorizado",403);
++    const {data:guard,error:ge}=await db.rpc("pc_cach_delivery",{p_id:lic.id,p_uid:user.id,p_mail:email,p_device:clean(body.device_id,120)});
++    if(ge||!guard)return fail("Revisá tu dispositivo en Mi biblioteca.",403);
++   }
+    if(games.has(lic.product_code)){
+--- a/descargas/index.html
++++ b/descargas/index.html
+@@ -55,3 +55,3 @@
+ var request={action:"request_download",asset_id:assetId,license_id:licenseId};
+-if(["PC-BMF27-PACK","PC-MV27-PACK","PC-TP-PREMIUM"].includes(btn.dataset.sku))request.device_id=localStorage.getItem("pc_device_id")||"";
++if(["BINGO-CACH-30","PC-BMF27-PACK","PC-MV27-PACK","PC-TP-PREMIUM"].includes(btn.dataset.sku))request.device_id=localStorage.getItem("pc_device_id")||"";
+ var d=await api(request);attempt=d.attempt_id;name=d.file_name;

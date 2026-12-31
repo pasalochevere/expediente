@@ -1,0 +1,13 @@
+0 ['Denied', 'ok'] 1
+1 ['ok', 'ok'] 1
+2 ['Denied', 'ok'] 1
+3 ['ok', 'ok'] 1
+4 ['Denied', 'ok'] 1
+5 ['ok', 'ok'] 1
+6 ['Denied', 'ok'] 1
+7 ['ok', 'ok'] 1
+8 ['Denied', 'ok'] 1
+9 ['ok', 'ok'] 1
+10 ['Denied', 'ok'] 1
+11 ['ok', 'ok'] 1
+OK: permissions, archive, revocation, expiry, rollback and SKU guard
