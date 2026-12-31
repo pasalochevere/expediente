@@ -17,7 +17,7 @@ if(location.hash){history.replaceState(null,'',location.pathname);sessionStorage
 <script>
 const $=id=>document.getElementById(id);
 const sb=supabase.createClient('https://fzbndgfnqxcacsvlitui.supabase.co','sb_publishable_bJ91vnQUWHfFqWRO99fFkQ_dh0icDxo',{auth:{detectSessionInUrl:false}});
-const classics=["BINGO-CACH-30","BINGO-HIT-30","BINGO-ROCK-30","BINGO-2000-30","BINGO-URB-30"];
+
 let entry=JSON.parse(sessionStorage.getItem('pc01f')||'null'),busy=false,autoTried=null;
 const valid=()=>entry?.until>Date.now();
 const save=()=>sessionStorage.setItem('pc01f',JSON.stringify(entry));
@@ -51,7 +51,7 @@ async function redeem(){
  let device=localStorage.getItem('pc_device_id')||crypto.randomUUID();localStorage.setItem('pc_device_id',device);
  const {data,error}=await sb.functions.invoke('pc-easy01f',{headers:{Authorization:'Bearer '+s.access_token},body:{action:'redeem',token:entry.token,device_id:device,label:navigator.platform}});
  if(error||!data?.ok)throw Error();
- if(classics.includes(data.license.product_code)){$('go').href='../descargas/';$('go').textContent='Descargar mis cartones';}stop();$('title').textContent='¡Tu compra está activa!';$('step').textContent='LISTO';$('note').textContent='Acceso hasta el '+new Date(data.license.expires_at).toLocaleDateString('es-AR')+'. Guardá tu correo para volver a entrar.';$('confirm').hidden=$('change').hidden=true;$('go').hidden=false;$('error').textContent='';
+ if(data.license.delivery_type==='download'){$('go').href='../descargas/';$('go').textContent='Descargar mis archivos';}stop();$('title').textContent='¡Tu compra está activa!';$('step').textContent='LISTO';$('note').textContent='Acceso hasta el '+new Date(data.license.expires_at).toLocaleDateString('es-AR')+'. Guardá tu correo para volver a entrar.';$('confirm').hidden=$('change').hidden=true;$('go').hidden=false;$('error').textContent='';
  }catch{$('title').textContent='Reintentá la activación';$('error').textContent='No se pudo completar la activación. Tocá Activar mi compra para reintentar.';$('confirm').hidden=false;$('go').hidden=true}
  finally{busy=false;$('confirm').disabled=$('change').disabled=false}
 }

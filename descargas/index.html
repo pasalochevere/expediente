@@ -37,7 +37,7 @@ var adminMode=false;
 function explainError(value){if(typeof value==="string")return value;if(value&&typeof value==="object"){if(value.error)return explainError(value.error);if(typeof value.message==="string")return value.message;if(typeof value.error_description==="string")return value.error_description;if(typeof value.code==="string")return "Error de consulta ("+value.code+"). Reintentá."; }return "No se pudo completar la consulta. Reintentá."}
 async function api(body){var r=await sb.functions.invoke("pasalochevere-digital-delivery",{body:body});if(r.error){var data;try{data=await r.error.context?.json()}catch(e){}throw new Error(explainError(data||r.error))}if(!r.data||!r.data.ok)throw new Error(explainError(r.data));return r.data}
 function ready(p){return p.status==="active"&&p.expires_at&&new Date(p.expires_at).getTime()>Date.now()}
-const classics=["BINGO-CACH-30","BINGO-HIT-30","BINGO-ROCK-30","BINGO-2000-30","BINGO-URB-30"];
+
 
 function pickCumbia(products,CACH, now=Date.now()){
  const group=products.filter(p=>p.product_code===CACH);
@@ -52,12 +52,12 @@ function pickCumbia(products,CACH, now=Date.now()){
  return products.flatMap(p=>p.product_code!==CACH?[p]:emitted?[]:(emitted=true,[selected]));
 }
 function render(products){
-for(const code of classics)products=pickCumbia(products,code);
+for(const code of new Set(products.filter(p=>typeof p.device_ready==='boolean').map(p=>p.product_code)))products=pickCumbia(products,code);
 $("list").innerHTML=products.length?products.map(function(p){
 var good=ready(p),files=p.files||[];
 if(p.product_code==="PC-MV27-PACK")files=files.filter(f=>/\.pdf$/i.test(f.file_name));
 if(p.product_code==="PC-TP-PREMIUM")files=files.filter(f=>["Tutti_Party_Color.pdf","Tutti_Party_Eco.pdf"].includes(f.file_name));
-var blocked=classics.includes(p.product_code)&&good&&p.device_ready===false&&p.can_register!==true;
+var blocked=good&&p.device_ready===false&&p.can_register!==true;
 var buttons=blocked?'<p class="sub">Los dispositivos de esta licencia están ocupados o necesitan revisión. <a href="../portal-v2/?view=library">Administrá tus licencias en Mi biblioteca</a>.</p>':!good?'<p class="sub">Necesitás activar o renovar tu licencia desde el Portal.</p>':!files.length?'<p class="sub">Los archivos de este producto todavía no están habilitados. Contactanos para recibir ayuda.</p>':files.map(function(f){return '<div class="file"><div><strong>'+esc(f.file_name)+'</strong><small>'+((f.file_size||0)/1048576).toFixed(1)+' MB · Acceso protegido</small></div><button class="btn primary" data-sku="'+esc(p.product_code)+'" data-license="'+esc(p.license_id)+'" data-asset="'+esc(f.id)+'">Descargar</button></div>'}).join("");
 if(good&&p.product_code==="PC-MV27-PACK")buttons='<a class="btn primary" href="../portal-v2/#mv27">JUGAR ONLINE</a>'+buttons;
 if(p.license_count>1)buttons+='<p class="sub">Mostramos la licencia más adecuada para este navegador. Tus demás licencias siguen disponibles en <a href="../portal-v2/?view=library">Mi biblioteca</a>.</p>';
@@ -70,7 +70,7 @@ var assetId=btn.dataset.asset,licenseId=btn.dataset.license,attempt="",name="pro
 btn.disabled=true;btn.textContent="Preparando…";
 try{
 var request={action:"request_download",asset_id:assetId,license_id:licenseId};
-if([...classics,"PC-BMF27-PACK","PC-MV27-PACK","PC-TP-PREMIUM"].includes(btn.dataset.sku))request.device_id=localStorage.getItem("pc_device_id")||"";
+request.device_id=localStorage.getItem("pc_device_id")||"";
 var d=await api(request);attempt=d.attempt_id;name=d.file_name;
 btn.textContent="Descargando archivo…";
 var response=d.content_b64?new Response(Uint8Array.from(atob(d.content_b64),c=>c.charCodeAt(0))):await fetch(d.url,{cache:"no-store"});if(!response.ok)throw new Error("La transferencia no se completó ("+response.status+").");

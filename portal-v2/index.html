@@ -777,13 +777,13 @@ function renderLicenses(list,target){
      const pending=!!l.can_activate;
      const hours=Number(l.duration_hours||8760);const duration=hours===8760?'12 MESES':hours===24?'1 DÍA':hours%24===0?`${hours/24} DÍAS`:`${hours} HORAS`;const date=l.expires_at?new Date(l.expires_at).toLocaleDateString('es-AR'):'Empieza al activar';
      const quimeraPaused=l.product_code==='QMR-001';
-     const isPrintable=licenseCategory(l).key==='printables'||['MON-REC-20','MON-MEGA-20','MON-SQ-20'].includes(l.product_code);
+     const isPrintable=l.easy_mode==='download'||licenseCategory(l).key==='printables'||['MON-REC-20','MON-MEGA-20','MON-SQ-20'].includes(l.product_code);
      const badge=quimeraPaused?'● EN REDISEÑO':active?'● ACTIVO':pending?'● PENDIENTE DE ACTIVAR':l.status==='revoked'?'● ANULADO':'● VENCIDO';
      const badgeClass=!quimeraPaused&&(active||pending)?'live':'';
      const code=l.activation_code||'Se genera al activar';
      const deviceManage=active&&l.activation_code?'<br><button class="copy" onclick="openDevices(\''+escapeHtml(l.activation_code)+'\',\''+escapeHtml(l.product_name)+'\');return false">GESTIONAR DISPOSITIVOS</button>':'';
      let action='';
-     if(pending) action='<button class="btn primary" onclick="activateOwned(\''+escapeHtml(l.product_code)+'\')">ACTIVAR · '+duration+'</button>';
+     if(pending) action='<button class="btn primary" onclick="activateOwned(\''+escapeHtml(l.product_code)+'\',\''+escapeHtml(l.license_id||'')+'\')">ACTIVAR · '+duration+'</button>';
      else if(active&&(l.game_url||isMPProduct(l.product_code))) action='<a class="btn primary" href="#" onclick="openGame(\''+escapeHtml(l.activation_code||'')+'\',\''+escapeHtml(gameHref(l))+'\');return false">JUGAR</a><button class="btn" onclick="copyCode(\''+escapeHtml(l.activation_code||'')+'\');return false">COPIAR CÓDIGO</button>';
      else if(active) action='<span class="btn" style="opacity:.6">URL PENDIENTE</span><button class="btn" onclick="copyCode(\''+escapeHtml(l.activation_code||'')+'\');return false">COPIAR CÓDIGO</button>';
      else action='<span class="btn" style="opacity:.45">SIN ACCESO</span>';
@@ -792,6 +792,7 @@ function renderLicenses(list,target){
      if(active&&l.product_code==='PC-BMF27-PACK')action='<button type="button" class="btn primary" data-online="PC-BMF27-PACK" data-activation="'+escapeHtml(l.activation_code)+'" onclick="playOnline(this)">JUGAR AHORA</button><a class="btn" href="../descargas/" onclick="openGame(this.dataset.activation,this.href);return false" data-activation="'+escapeHtml(l.activation_code)+'">DESCARGAR PDF</a>';
      if(active&&l.product_code==='PC-MV27-PACK')action='<button type="button" class="btn primary" data-online="PC-MV27-PACK" data-activation="'+escapeHtml(l.activation_code)+'" onclick="playOnline(this)">JUGAR ONLINE</button><a class="btn" href="../descargas/" onclick="openGame(this.dataset.activation,this.href);return false" data-activation="'+escapeHtml(l.activation_code)+'">DESCARGAR PDF</a>';
      if(active&&l.product_code==='PC-TP-PREMIUM')action='<button type="button" class="btn primary" data-online="PC-TP-PREMIUM" data-activation="'+escapeHtml(l.activation_code)+'" onclick="playOnline(this)">JUGAR ONLINE</button><a class="btn" href="../descargas/" onclick="openGame(this.dataset.activation,this.href);return false" data-activation="'+escapeHtml(l.activation_code)+'">DESCARGAR PDF</a>';
+     if(active&&l.easy_mode==='mixed'&&l.easy_adapter==='standard')action+='<a class="btn" href="../descargas/">DESCARGAR PDF</a>';
      if(quimeraPaused) action='<span class="btn" style="opacity:.78;pointer-events:none">PRÓXIMAMENTE · EN REDISEÑO</span>';
      const isVr800=active&&['TORRE-MEGA','T5XL-001','MONSTER-001'].includes(l.product_code);
      if(isVr800){
@@ -850,9 +851,9 @@ async function releaseDevice(targetId,label){
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDevices()});
 document.getElementById('deviceModal').addEventListener('click',e=>{if(e.target.id==='deviceModal')closeDevices()});
 
-async function activateOwned(productCode){
+async function activateOwned(productCode,licenseId){
  try{
-   const d=await callAccess({action:'activate_owned',product_code:productCode,device_id:deviceId(),device_label:deviceLabel()});
+   const d=await callAccess({action:'activate_owned',product_code:productCode,license_id:licenseId,device_id:deviceId(),device_label:deviceLabel()});
    showActivatedGames(d.license);
    msg('activateMsg','✅ Acceso activado. Entrá desde Mi biblioteca.','good');
    await loadMyGames();
