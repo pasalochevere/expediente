@@ -46,9 +46,10 @@ function main(){
  const expected=Object.fromEntries(fs.readFileSync(path.join(base,'bases.sha256'),'utf8').trim().split(/\r?\n/).map(l=>{const m=l.match(/^([a-f0-9]{64})\s+(\S+)$/);if(!m)throw Error('Invalid manifest');return [m[2],m[1]];}));
  const original={};
  for(const [dest,name] of Object.entries(files)){const bytes=fs.readFileSync(path.join(input,name));if(sha(bytes)!==expected[name])throw Error('SHA mismatch: '+name);original[dest]=bytes;}
- const admin=fs.readFileSync(path.join(base,'admin.js'));if(sha(admin)!==expected['admin.js'])throw Error('Candidate admin SHA mismatch');
+ const admin=fs.readFileSync(path.join(base,'admin.js'));if(sha(admin)!==expected['admin-candidate.js'])throw Error('Candidate admin SHA mismatch');
  original['admin-licencias/v2.html']=fs.readFileSync(path.join(input,'admin-v2.html'));
  original['admin-licencias/pc-easy-01f.js']=fs.readFileSync(path.join(input,'admin-live.js'));
+ if(sha(original['admin-licencias/v2.html'])!==expected['admin-v2.html']||sha(original['admin-licencias/pc-easy-01f.js'])!==expected['admin.js'])throw Error('Live admin SHA mismatch');
  const patch=fs.readFileSync(path.join(base,'servidores.patch'),'utf8');
  const patched=applyExact(Object.fromEntries(Object.entries(files).map(([dest])=>[dest,original[dest].toString('utf8')])),patch);
  const html=original['admin-licencias/v2.html'].toString('utf8'),tag=/<script src="\.\/pc-easy-01f\.js\?v=[^"]+"><\/script>/g;
