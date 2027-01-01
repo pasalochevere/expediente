@@ -1,6 +1,6 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Easy · Verificación interna</title>
 <style>body{background:#102038;color:#e0f3ff;font:16px system-ui;margin:5% auto;padding:16px;max-width:900px}button{font:inherit;background:#5de5ca;border:0;padding:12px;border-radius:12px}pre{font:15px/1.6 monospace;white-space:pre-wrap}</style>
-<h1>Easy · Verificación interna</h1><p>Licencias aisladas de la cuenta de prueba. Sin emisión comercial ni envío de correo.</p><button id="start">Verificar licencias internas y entregas</button> <button id="load">Importar y verificar PDF privados</button><pre id="log"></pre>
+<h1>Easy · Verificación interna</h1><p>Licencias aisladas de la cuenta de prueba. Sin emisión comercial ni envío de correo.</p><button id="start">Verificar licencias internas y entregas</button> <button id="kids">Validar permisos Kids</button><pre id="log"></pre>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const sb=supabase.createClient('https://fzbndgfnqxcacsvlitui.supabase.co','sb_publishable_bJ91vnQUWHfFqWRO99fFkQ_dh0icDxo',{auth:{detectSessionInUrl:false}});
 const target=new URLSearchParams(location.search).get('sku');
@@ -57,5 +57,24 @@ try{
  },3);
  say('FIN')
 }catch(e){say('ERROR '+e.message)}finally{btn.disabled=false}};
-document.querySelector('#load').onclick=async function(){this.disabled=true;out.textContent='';await groups(Array.from({length:23},(_,product_code)=>({product_code})),async x=>{const r=await api({action:'import_jan',id:x.product_code});say('OK '+r.id+' x'+r.verified)},2);say('FIN');this.disabled=false};</script></html>
+document.querySelector('#kids').onclick=async function(){
+ this.disabled=true;out.textContent='';
+ try{
+ await api({action:'me',view:'library'});
+ for(let v of ['01','02','03','PACK']){
+ const sku='PC-BMK-'+v;
+ const call=(p_accion,p_pdf='')=>sb.rpc('pc_bmk27_library',{p_accion,p_equipo:device_id,p_sku:sku,p_codigo:'',p_pdf});
+ const game=await call('jugar');if(!game.data?.contenido||game.error)throw Error('Sin juego autorizado '+sku);
+ let ok=0,no=0;
+ for(const i of [1,2,3])for(const mode of ['Eco','Premium','Spotify']){
+ const {data,error}=await call('pdf','V'+i+'_'+mode+'.pdf');
+ if(v==='PACK'||Number(v)===i){if(error||!data?.contenido?.startsWith('JVBER'))throw Error('PDF '+sku);ok++}
+ else{if(data||!error?.message?.includes('Acción no habilitada'))throw Error('Permiso '+sku);no++}
+ }
+ say(sku+' juego OK · PDF '+ok+' · denegados '+no)
+ }
+ say('FIN')
+ }catch(e){say('ERROR '+e.message)}finally{this.disabled=false}
+};</script></html>
+
 
