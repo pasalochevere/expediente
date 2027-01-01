@@ -43,7 +43,7 @@
    const e=row&&issued.get(row.id),ok=live(e);
    hide(addr,!allowed||ok);hide(generate,!allowed||ok);hide(copyLink,!allowed||!ok);
    hide(msgTitle,!allowed);hide(help,!allowed);hide(edit,!allowed);hide(msgActions,!allowed);
-   generate.disabled=busy||!!(row&&pending.has(row.id));copy.disabled=!allowed||!ok;copyLink.disabled=!allowed||!ok;
+   generate.disabled=busy||!!(row&&pending.has(row.id));copy.disabled=!allowed;copyLink.disabled=!allowed||!ok;copy.textContent=ok?'Copiar mensaje con enlace':'Copiar instrucciones sin enlace';
    if(allowed&&ok){note.textContent='Enlace generado para esta licencia. Podés copiarlo o editar el mensaje sin reemplazarlo.';addr.value=e.email}
    else if(allowed){note.textContent='Una sola licencia por venta. Confirmá el correo y generá su enlace antes de enviar las instrucciones.'}
   }
@@ -81,11 +81,11 @@
     if(error||!data?.ok||!validUrl(data.url)||!Number.isFinite(Date.parse(data.expires_at)))throw Error();
     issued.set(r.id,{url:data.url,expires:data.expires_at,email:mail});r.owner_email=mail;
     if(g===generation&&get()?.id===r.id){addr.readOnly=true;addr.value=mail}
-   }catch{if(g===generation){note.textContent='No se pudo generar el enlace. Verificá la licencia antes de reintentar.'}}
-   finally{pending.delete(r.id);if(g===generation){busy=false;render()}listeners.forEach(fn=>{if(fn!==update)fn()})}
+   }catch{if(g===generation){busy=false;note.textContent='No se pudo generar el enlace. Verificá la licencia antes de reintentar.'}}
+   finally{pending.delete(r.id);if(g===generation){const failed=!live(issued.get(r.id));busy=false;render();if(failed)note.textContent='No se pudo generar el enlace. Verificá la licencia antes de reintentar.'}listeners.forEach(fn=>{if(fn!==update)fn()})}
   };
   copyLink.onclick=async()=>{const e=row&&issued.get(row.id);if(!allowed||!row||get()?.id!==row.id||!live(e)){render();return}await copyText(e.url);note.textContent='Enlace copiado. No se modificó la licencia.'};
-  copy.onclick=async()=>{const e=row&&issued.get(row.id);if(!allowed||!row||get()?.id!==row.id||!live(e)){render();return}if(!cleanTemplate(edit.value)){note.textContent='Usá una plantilla sin enlaces de activación de otras ventas.';return}await copyText(format(edit.value,e.url));note.textContent='Mensaje copiado. El acceso sigue siendo el mismo.'};
+  copy.onclick=async()=>{const e=row&&issued.get(row.id);if(!allowed||!row||get()?.id!==row.id){render();return}if(!cleanTemplate(edit.value)){note.textContent='Usá una plantilla sin enlaces de activación de otras ventas.';return}await copyText(live(e)?format(edit.value,e.url):edit.value.split('{enlace}').join('').replace(/\n{3,}/g,'\n\n').trim());note.textContent=live(e)?'Mensaje copiado. El acceso sigue siendo el mismo.':'Instrucciones copiadas sin enlace. Podés adjuntar el enlace existente por separado.'};
   edit.oninput=()=>{if(row)drafts.set(row.id,edit.value)};
   save.onclick=()=>{if(!allowed||!cleanTemplate(edit.value)){note.textContent='La plantilla no debe contener enlaces personales. Usá {enlace}.';return}try{localStorage.setItem(KEY,edit.value);note.textContent='Plantilla guardada en este navegador. No se modificó ningún acceso.'}catch{note.textContent='No se pudo guardar la plantilla en este navegador.'}};
   restore.onclick=()=>{edit.value=DEFAULT;if(row)drafts.set(row.id,DEFAULT);note.textContent='Plantilla original recuperada. Guardala si querés usarla en próximas ventas.'};
