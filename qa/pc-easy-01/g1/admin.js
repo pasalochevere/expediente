@@ -1,0 +1,48 @@
+/* PC-EASY-01G.1 · Una venta revisada. */
+(()=>{
+ const invoke=(action,id)=>sb.functions.invoke('pc-easy01f',{body:{action,license_id:id,sale_verified:action==='issue'}});
+ function mount(anchor,owner,get){
+  const base=$(anchor),box=$(owner);
+  if(!base||!box)return;
+  const b=document.createElement('button'),preview=document.createElement('div'),link=document.createElement('a'),copy=document.createElement('button');
+  for(const el of [b,copy]){el.type='button';el.className='btn'}
+  b.textContent='Generar enlace por correo';copy.textContent='Copiar mensaje';link.textContent='Enlace personal';link.target='_blank';link.rel='noopener noreferrer';
+  b.hidden=preview.hidden=true;b.style.display=preview.style.display='none';
+  preview.append(link,copy);base.after(b,preview);
+  const hint=document.createElement('p');b.before(hint);hint.hidden=true;
+  let generation=0,id=null,armed=false;
+  function reset(){armed=false;hint.hidden=true;b.textContent='Generar enlace por correo'}
+  async function update(){
+   const g=++generation,r=get();id=null;reset();
+   b.hidden=preview.hidden=true;b.style.display=preview.style.display='none';link.removeAttribute('href');
+   if(!r?.id||r.source!=='mercadolibre'||r.product_code!=='BINGO-CACH-30'||!/^ML:BINGO-CACH-30:[0-9]{16}$/.test(r.order_ref)||!r.owner_email||r.status!=='available'||archivedMap.has(r.id)||!box.getClientRects().length)return;
+   try{const {data,error}=await invoke('can_issue',r.id);if(error||!data?.ok||g!==generation||get()?.id!==r.id)return;
+    id=r.id;b.hidden=false;b.disabled=false;b.style.display='inline-flex'}catch{}
+  }
+  b.onclick=async()=>{
+   const current=id,g=generation;
+   if(!current||current!==get()?.id||b.disabled)return;
+   if(!armed){armed=true;hint.hidden=false;hint.textContent='Confirmá pago, titular y canal de entrega de '+get().order_ref+' · '+get().owner_email+'. Se reemplazará el enlace anterior. Vence en 7 días. No se envía ningún mensaje.';b.textContent='Confirmar emisión';setTimeout(()=>{if(generation===g&&armed)reset()},60000);return}
+   reset();
+   b.disabled=true;preview.hidden=true;preview.style.display='none';link.removeAttribute('href');
+   try{
+    const {data,error}=await invoke('issue',current);
+    if(g!==generation||current!==get()?.id)return;
+    if(error||!data?.ok||!/^https:\/\/pasalochevere\.github\.io\/expediente\/activar\/#claim=[A-Za-z0-9_-]{43}$/.test(data.url))throw Error();
+    link.hidden=true;link.href=data.url;preview.hidden=false;preview.style.display='flex';preview.style.gap='10px';preview.style.flexWrap='wrap';
+   }catch{hint.hidden=false;hint.textContent='No se generó el enlace. Revisá la licencia antes de reintentar.'}finally{b.disabled=false}
+  };
+  copy.onclick=async()=>{
+   if(!id||id!==get()?.id||!link.hasAttribute('href'))return;
+   await copyText('¡Gracias por elegir PasaloChévere! Abrí tu enlace personal en tu navegador habitual, ingresá tu correo y confirmalo desde tu bandeja de entrada. Volvé a la primera pestaña y tocá Activar mi compra. El enlace vence en 7 días. No lo compartas.\n'+link.href);
+   copy.textContent='Mensaje copiado';setTimeout(()=>copy.textContent='Copiar mensaje',2000);
+  };
+  const obs=new MutationObserver(()=>queueMicrotask(update));
+  obs.observe(box,{attributes:true,attributeFilter:['class']});
+  const label=$(anchor==='copyMessageBtn'?'purchaseCode':'historyMessageTitle');
+  if(label)obs.observe(label,{childList:true,subtree:true});
+  update()
+ }
+ mount('copyMessageBtn','resultCard',()=>current);
+ mount('historyCopyMessage','historyMessageOverlay',()=>historyMessageLicense);
+})();

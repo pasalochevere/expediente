@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),{pickCumbia}=require('./repair.cjs');
+const now=Date.UTC(2026,11,31),make=(id,ready,reg,status='active',days=365)=>({license_id:id,product_code:'BINGO-CACH-30',device_ready:ready,can_register:reg,status,expires_at:new Date(now+days*86400000).toISOString()});
+const pick=xs=>pickCumbia(xs,now);
+assert.equal(pick([make('old',false,true),make('new',true,false)])[0].license_id,'new');
+assert.equal(pick([make('full',false,false),make('slot',false,true)])[0].license_id,'slot');
+assert.equal(pick([make('expired',true,false,'active',-1),make('slot',false,true)])[0].license_id,'slot');
+assert.equal(pick([make('a',undefined,undefined),make('b',undefined,undefined)]).length,2);
+assert.equal(pick([make('a',true,false),make('b',true,false),{product_code:'PC-TP-PREMIUM',license_id:'tp'}]).length,2);
+assert.equal(pick([make('a',true,false),make('b',false,false)])[0].license_count,2);
+assert.equal(pick([make('a',false,false),make('b',false,false)])[0].can_register,false);
+assert.equal(pick([make('a',true,false,'active',10),make('b',true,false,'active',50)])[0].license_id,'b');
+console.log('PASS 8/8: license selection');
