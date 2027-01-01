@@ -35,7 +35,7 @@ function printLabels(doc,copies){
 function install(){
   const doc=frame.contentDocument; if(!doc)return;
   const result=doc.getElementById('resultCard'); if(!result)return;
-  const actions=result.querySelector('.actions'); if(!actions||doc.getElementById('printQrBtn'))return;
+  const actions=doc.getElementById('pcQrTools')||result.querySelector('.actions'); if(!actions||doc.getElementById('printQrBtn'))return;
   const mk=(id,text,primary=false)=>{const b=doc.createElement('button');b.id=id;b.type='button';b.className=primary?'btn primary':'btn';b.textContent=text;return b};
   const one=mk('printQrBtn','IMPRIMIR ETIQUETA QR',true);one.onclick=()=>printLabels(doc,1);
   const sheet=mk('printQrSheetBtn','IMPRIMIR HOJA · 8');sheet.onclick=()=>printLabels(doc,8);
