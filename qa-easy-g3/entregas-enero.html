@@ -1,0 +1,61 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Easy · Verificación interna</title>
+<style>body{background:#102038;color:#e0f3ff;font:16px system-ui;margin:5% auto;padding:16px;max-width:900px}button{font:inherit;background:#5de5ca;border:0;padding:12px;border-radius:12px}pre{font:15px/1.6 monospace;white-space:pre-wrap}</style>
+<h1>Easy · Verificación interna</h1><p>Licencias aisladas de la cuenta de prueba. Sin emisión comercial ni envío de correo.</p><button id="start">Verificar licencias internas y entregas</button> <button id="load">Importar y verificar PDF privados</button><pre id="log"></pre>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const sb=supabase.createClient('https://fzbndgfnqxcacsvlitui.supabase.co','sb_publishable_bJ91vnQUWHfFqWRO99fFkQ_dh0icDxo',{auth:{detectSessionInUrl:false}});
+const target=new URLSearchParams(location.search).get('sku');
+const out=document.querySelector('pre'),btn=document.querySelector('button'),say=t=>out.textContent+=t+'\n';
+async function api(body){
+ const {data,error}=await sb.functions.invoke('pc-easy-g3-qa',{body});
+ if(error||!data?.ok){let msg;try{msg=(await error.context.json()).error}catch{} throw Error(body.action+' '+(msg||error?.message||'rechazado'))}
+ return data
+}
+const device_id=localStorage.getItem('pc_device_id')||crypto.randomUUID();
+async function groups(items,f,n=4){
+ const rest=[...items];await Promise.all(Array.from({length:n},async()=>{while(rest.length){let x=rest.shift();try{await f(x)}catch(e){say('ERROR '+x.product_code+' '+e.message)}}}))
+}
+async function check(p){
+ const sku=p.product_code;
+ if(!p.device_ready||!p.files.length)throw Error('entrega no autorizada');
+ for(const a of p.files){
+  if(!/\.(zip|pdf)$/i.test(a.file_name))throw Error('extensión');
+  let d=await api({action:'request_download',asset_id:a.id,license_id:p.license_id,device_id});
+  let blob=d.content_b64?new Blob([Uint8Array.from(atob(d.content_b64),c=>c.charCodeAt(0))]):await (await fetch(d.url,{cache:'no-store'})).blob();
+  let ok=blob.size===Number(a.file_size)&&(/\.pdf$/i.test(a.file_name)?(await blob.slice(0,5).text()==='%PDF-'&&(await blob.slice(-2048).text()).includes('%%EOF')):(await blob.slice(0,2).text()==='PK'&&(await blob.slice(-128).text()).includes('PK')));
+  ok=ok&&["ade50b9a2f89ca31a1f6441813d530f49eca9710d86eb8c54908d71c79cd73e3","aed4ae2c424bf53c6afbd23be1fe7063e28e21ade558f97a8745ae490247a2bb","744d76081d16c8bb99000cbeb2fbfd9b8d0beb9adf4dcbb85a57b91e26d797a6","cb78cc5a458d8ca5bde230f2a4cbf854470a66cf3707d0a70edc0b1c204d7298","ac0b59444781d3d9b641c6dcdfd245d0ecf7e9b633bc9adf439f8d6e2e92ac57","1691ece56256e40dfab70c9dd817286d77e79a889eeeb438e7be8436eacb5d1f","6646b5581e01ed29fe864f90b89547aabfa475f094ef706873fca4298bfdf6d4","93819ad4a82d6e52e3dad9bfdbae52e6978ac6edc73a664ca0d967b66ac6dfdc","c9d30fb81e2f83ea6cfee0cc493f7aee8061894763bdcf33665146e51be92dcb","b8eeba052c816543f0f1a49442178c41ac0059ada4e797b59715e765c0e9116b","6ed06a7f923644864c94c175cfb82b99ba277840272f003cd69c50ffbba0055a","54081919ac968af2e5504efa776ef42e2403ecc5694dd5516b8b962a1ffaf40c","f32922cbe1b8d56ea266c8e8b3a493fd11d2778b38c38611f19751fd7dfd3a2d","bef4b13cca5ea1148ef0b57b5256e97fd5e1cf46019e3477c666624f9c7cd3cf","00b52dd0311a2cce673e1b7290004a32a570cc6dc42dd419a8634c8179443583","7518a5042c4af773381c11a896cbd444081ffbb43d6b1aba59bba34f8307e898","af71294ef3d4d0af947006f4b2c5cac490ef5de75126701188243ca55c89c36a","4a7af57890be74a3769801ef08379312b9b3531be62ee476f45ccde2346204ea","9cb9880912f0345b34d67239a054ef600c8ea09f48c856d25093f69018dc6a73","569be15c0e39fb7337f059af0f3582227f93830301a399c8f20e07e33458c303","47800737bd6ab77d1bb1dd2d3ee160cf73cb9e7d0c784b8b64cd2df55ab4b399","19190be377a8822f825a5a74efb6d2762aa3b1538594e3422040a77e0a433f21","6ce808d6928b797a0fd090f674c4bc90dfd31ee2367b57ac00ca06c79039ff92"].includes(Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",await blob.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join(''));
+  await api({action:'download_result',attempt_id:d.attempt_id,success:ok});if(!ok)throw Error('integridad');
+ }
+ say('ARCHIVOS '+sku+' '+p.files.length)
+}
+btn.onclick=async()=>{btn.disabled=true;out.textContent='';
+try{
+ const library=async()=>(await api({action:'me',view:'library'})).licenses.filter(x=>["PSQ-DULCES-20","PSQ-MEGA-60","PSQ-ANIMALES-20","PSQ-MAGIA-20","EXP-001-PDF","RETOS-800-PDF"].includes(x.product_code)&&(!target||target===x.product_code));
+ let ls=await library();if(!ls.length||ls.some(l=>l.easy_adapter==='classic'||!l.easy_mode))throw Error('Cuenta de prueba requerida');
+ say('Internas '+ls.length);
+ await groups(ls.filter(l=>l.can_activate),async l=>{await api({action:'activate_owned',product_code:l.product_code,device_id,device_label:'Chrome QA Universal'})});
+ ls=await library();
+ const files=(await api({action:'me',device_id})).products;
+ await groups(ls,async l=>{
+ let sku=l.product_code;
+ if(l.status!=='active'||l.devices_used!==1||l.device_limit!==2||Date.parse(l.expires_at)-Date.parse(l.activated_at)!==31536000000)throw Error('vigencia o dispositivo');
+ let file=files.find(p=>p.product_code===sku);
+ if(l.easy_mode==='app'||(l.easy_mode==='mixed'&&l.easy_adapter==='standard')){
+   await api({action:'register_device',activation_code:l.activation_code,device_id,device_label:'Chrome QA Universal'});
+   let url=new URL(l.game_url,location.href);
+   if(url.origin!==location.origin||!url.pathname.startsWith('/expediente/')||url.pathname.endsWith('/descargas/'))throw Error('ruta');
+   url.search='';url.hash='';
+   let r=await fetch(url,{cache:'no-store'});if(!r.ok||!(await r.text()).match(/<script/i))throw Error('aplicación');
+   say('APP '+sku+' '+url.pathname);if(l.easy_mode==='app')return
+ }
+ if(!file)throw Error('faltan descargas');
+ if(l.easy_adapter==='protected'){
+  const game=await api({action:'play_online',product_code:sku,device_id,activation_code:l.activation_code});
+  if(!(game.remaining>0&&(game.game?.songs?.length===36||game.view?.length>5000)))throw Error('juego');
+  say('JUEGO '+sku);
+ }
+ await check(file)
+ },3);
+ say('FIN')
+}catch(e){say('ERROR '+e.message)}finally{btn.disabled=false}};
+document.querySelector('#load').onclick=async function(){this.disabled=true;out.textContent='';await groups(Array.from({length:23},(_,product_code)=>({product_code})),async x=>{const r=await api({action:'import_jan',id:x.product_code});say('OK '+r.id+' x'+r.verified)},2);say('FIN');this.disabled=false};</script></html>
+
